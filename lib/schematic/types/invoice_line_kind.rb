@@ -8,6 +8,7 @@ module Schematic
       extend Schematic::Internal::Types::Enum
 
       ADJUSTMENT = "adjustment"
+      DISCOUNT = "discount"
       PURCHASE = "purchase"
       RECONCILIATION = "reconciliation"
       SUBSCRIPTION = "subscription"

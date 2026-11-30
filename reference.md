@@ -1666,6 +1666,323 @@ client.billing.count_customers(
 </dl>
 </details>
 
+<details><summary><code>client.billing.<a href="/lib/schematic/billing/client.rb">list_discounts</a>() -> Schematic::Billing::Types::ListDiscountsResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.billing.list_discounts(
+  archived: true,
+  q: "q",
+  limit: 1000000,
+  offset: 1000000
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**archived:** `Internal::Types::Boolean` — Only archived discounts, or only those still offered. Leave empty for both.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**q:** `String` — Search by name.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `Integer` — Page limit (default 100)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**offset:** `Integer` — Page offset (default 0)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Schematic::Billing::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.billing.<a href="/lib/schematic/billing/client.rb">create_discount</a>(request) -> Schematic::Billing::Types::CreateDiscountResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.billing.create_discount(
+  applies_to: "base",
+  duration: "forever",
+  kind: "fixed",
+  name: "name"
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Schematic::Types::UpsertDiscountRequestBody` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Schematic::Billing::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.billing.<a href="/lib/schematic/billing/client.rb">update_discount</a>(discount_id:, request) -> Schematic::Billing::Types::UpdateDiscountResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.billing.update_discount(
+  discount_id: "discount_id",
+  applies_to: "base",
+  duration: "forever",
+  kind: "fixed",
+  name: "name"
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**discount_id:** `String` — discount_id
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `Schematic::Types::UpsertDiscountRequestBody` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Schematic::Billing::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.billing.<a href="/lib/schematic/billing/client.rb">archive_discount</a>(discount_id:) -> Schematic::Billing::Types::ArchiveDiscountResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.billing.archive_discount(discount_id: "discount_id")
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**discount_id:** `String` — discount_id
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Schematic::Billing::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.billing.<a href="/lib/schematic/billing/client.rb">count_discounts</a>() -> Schematic::Billing::Types::CountDiscountsResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.billing.count_discounts(
+  archived: true,
+  q: "q",
+  limit: 1000000,
+  offset: 1000000
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**archived:** `Internal::Types::Boolean` — Only archived discounts, or only those still offered. Leave empty for both.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**q:** `String` — Search by name.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `Integer` — Page limit (default 100)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**offset:** `Integer` — Page offset (default 0)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Schematic::Billing::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.billing.<a href="/lib/schematic/billing/client.rb">list_invoices</a>() -> Schematic::Billing::Types::ListInvoicesResponse</code></summary>
 <dl>
 <dd>
@@ -4323,6 +4640,132 @@ client.billing.get_company_native_subscription(company_id: "company_id")
 <dd>
 
 **company_id:** `String` — company_id
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Schematic::Billing::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.billing.<a href="/lib/schematic/billing/client.rb">apply_company_discount</a>(company_id:, request) -> Schematic::Billing::Types::ApplyCompanyDiscountResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.billing.apply_company_discount(
+  company_id: "company_id",
+  discount_id: "discount_id"
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**company_id:** `String` — company_id
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**discount_id:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**start:** `Schematic::Types::DiscountStart` — When the discount begins. Defaults to the subscription's next period.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Schematic::Billing::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.billing.<a href="/lib/schematic/billing/client.rb">end_applied_discount</a>(company_id:, applied_discount_id:) -> </code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.billing.end_applied_discount(
+  company_id: "company_id",
+  applied_discount_id: "applied_discount_id"
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**company_id:** `String` — company_id
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**applied_discount_id:** `String` — applied_discount_id
     
 </dd>
 </dl>
@@ -9239,6 +9682,14 @@ client.catalogs.update_configuration(catalog_id: "catalog_id")
 <dl>
 <dd>
 
+**custom_credit_amounts:** `Internal::Types::Array[Schematic::Types::CatalogCustomCreditAmount]` — Credit types buyers may purchase in any amount, one entry per credit type, replacing the request environment's rules. An empty list turns the rule off.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **custom_plan_cta_text:** `String` 
     
 </dd>
@@ -9826,6 +10277,11 @@ client.checkout.internal(
     bundle_id: "bundle_id",
     quantity: 1000000
   }],
+  custom_credit_amounts: [{
+    catalog_id: "catalog_id",
+    credit_id: "credit_id",
+    quantity: 1000000
+  }],
   custom_field_values: [{
     id: "id",
     value: "value"
@@ -9968,6 +10424,11 @@ client.checkout.preview_checkout_internal(
   company_id: "company_id",
   credit_bundles: [{
     bundle_id: "bundle_id",
+    quantity: 1000000
+  }],
+  custom_credit_amounts: [{
+    catalog_id: "catalog_id",
+    credit_id: "credit_id",
     quantity: 1000000
   }],
   custom_field_values: [{
@@ -10978,6 +11439,83 @@ client.companies.get_company_inference_cost(
 <dd>
 
 **end_time:** `String` — End of the window (exclusive). Pass together with start_time; when both are omitted, the company's current billing period is used
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**start_time:** `String` — Start of the window (inclusive). Pass together with end_time; when both are omitted, the company's current billing period is used
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Schematic::Companies::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.companies.<a href="/lib/schematic/companies/client.rb">get_company_inference_usage</a>(company_id:) -> Schematic::Companies::Types::GetCompanyInferenceUsageResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.companies.get_company_inference_usage(
+  company_id: "company_id",
+  end_time: "2024-01-15T09:30:00Z",
+  event_subtype: "event_subtype",
+  start_time: "2024-01-15T09:30:00Z"
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**company_id:** `String` — company_id
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**end_time:** `String` — End of the window (exclusive). Pass together with start_time; when both are omitted, the company's current billing period is used
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**event_subtype:** `String` — The inference event label to read, as set on an inference feature's event_subtype. Omit to read every label together
     
 </dd>
 </dl>
@@ -23855,6 +24393,46 @@ client.integrationsapi.uninstall_integration(integration_id: "integration_id")
 </dl>
 </details>
 
+<details><summary><code>client.integrationsapi.<a href="/lib/schematic/integrationsapi/client.rb">get_zuora_callout_signing_secret</a>() -> Schematic::Integrationsapi::Types::GetZuoraCalloutSigningSecretResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.integrationsapi.get_zuora_callout_signing_secret
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request_options:** `Schematic::Integrationsapi::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.integrationsapi.<a href="/lib/schematic/integrationsapi/client.rb">get_zuora_connection_health</a>() -> Schematic::Integrationsapi::Types::GetZuoraConnectionHealthResponse</code></summary>
 <dl>
 <dd>
@@ -23869,6 +24447,46 @@ client.integrationsapi.uninstall_integration(integration_id: "integration_id")
 
 ```ruby
 client.integrationsapi.get_zuora_connection_health
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request_options:** `Schematic::Integrationsapi::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.integrationsapi.<a href="/lib/schematic/integrationsapi/client.rb">get_zuora_notifications</a>() -> Schematic::Integrationsapi::Types::GetZuoraNotificationsResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.integrationsapi.get_zuora_notifications
 ```
 </dd>
 </dl>

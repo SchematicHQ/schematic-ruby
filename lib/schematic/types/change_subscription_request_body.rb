@@ -17,6 +17,8 @@ module Schematic
 
       field :currency, -> { Schematic::Types::Currency }, optional: true, nullable: false
 
+      field :custom_credit_amounts, -> { Internal::Types::Array[Schematic::Types::UpdateCustomCreditAmountRequestBody] }, optional: false, nullable: false
+
       field :custom_field_values, -> { Internal::Types::Array[Schematic::Types::CheckoutFieldValue] }, optional: false, nullable: false
 
       field :new_plan_id, -> { String }, optional: false, nullable: false

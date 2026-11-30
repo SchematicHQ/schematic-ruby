@@ -17,6 +17,8 @@ module Schematic
 
       field :currency, -> { Schematic::Types::Currency }, optional: false, nullable: false
 
+      field :discount, -> { Integer }, optional: false, nullable: false
+
       field :due_date, -> { String }, optional: true, nullable: false
 
       field :id, -> { String }, optional: false, nullable: false

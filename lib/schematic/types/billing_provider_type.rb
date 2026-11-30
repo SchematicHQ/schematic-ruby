@@ -11,6 +11,7 @@ module Schematic
       ORB = "orb"
       SCHEMATIC = "schematic"
       STRIPE = "stripe"
+      ZUORA = "zuora"
     end
   end
 end

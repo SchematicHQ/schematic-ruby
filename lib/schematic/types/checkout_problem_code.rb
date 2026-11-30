@@ -25,6 +25,8 @@ module Schematic
       CREDIT_BUNDLE_UNAVAILABLE = "credit_bundle_unavailable"
       CREDIT_BUNDLES_ACTIVATE_ON_PAYMENT = "credit_bundles_activate_on_payment"
       CURRENCY_MISMATCH = "currency_mismatch"
+      CUSTOM_CREDIT_AMOUNT_OUT_OF_RANGE = "custom_credit_amount_out_of_range"
+      CUSTOM_CREDIT_AMOUNT_UNAVAILABLE = "custom_credit_amount_unavailable"
       CUSTOM_FIELD_REQUIRED = "custom_field_required"
       DISCOUNT_INELIGIBLE = "discount_ineligible"
       DOWNGRADE_NOT_PERMITTED = "downgrade_not_permitted"

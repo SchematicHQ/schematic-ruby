@@ -1,0 +1,15 @@
+# frozen_string_literal: true
+
+require_relative "../../../schematic"
+
+module Schematic
+  module Billing
+    module Types
+      class ApplyCompanyDiscountResponse < Internal::Types::Model
+        field :data, -> { Schematic::Types::BillingAppliedDiscountResponseData }, optional: false, nullable: false
+
+        field :params, -> { Internal::Types::Hash[String, Object] }, optional: false, nullable: false
+      end
+    end
+  end
+end
