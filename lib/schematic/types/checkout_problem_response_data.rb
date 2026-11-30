@@ -11,6 +11,8 @@ module Schematic
 
       field :code, -> { Schematic::Types::CheckoutProblemCode }, optional: false, nullable: false
 
+      field :credit_id, -> { String }, optional: true, nullable: false
+
       field :currency, -> { Schematic::Types::Currency }, optional: true, nullable: false
 
       field :detail, -> { String }, optional: true, nullable: false

@@ -11,6 +11,8 @@ module Schematic
 
       field :credit_bundles, -> { Internal::Types::Array[Schematic::Types::CatalogCreditBundleResponseData] }, optional: false, nullable: false
 
+      field :custom_credit_amounts, -> { Internal::Types::Array[Schematic::Types::CatalogCustomCreditAmountResponseData] }, optional: false, nullable: false
+
       field :custom_plan_cta, -> { Schematic::Types::CatalogCustomPlanCtaResponseData }, optional: true, nullable: false
 
       field :default_currency, -> { Schematic::Types::Currency }, optional: false, nullable: false

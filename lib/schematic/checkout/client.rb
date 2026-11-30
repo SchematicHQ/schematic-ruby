@@ -32,6 +32,11 @@ module Schematic
       #       bundle_id: "bundle_id",
       #       quantity: 1000000
       #     }],
+      #     custom_credit_amounts: [{
+      #       catalog_id: "catalog_id",
+      #       credit_id: "credit_id",
+      #       quantity: 1000000
+      #     }],
       #     custom_field_values: [{
       #       id: "id",
       #       value: "value"
@@ -140,6 +145,11 @@ module Schematic
       #     company_id: "company_id",
       #     credit_bundles: [{
       #       bundle_id: "bundle_id",
+      #       quantity: 1000000
+      #     }],
+      #     custom_credit_amounts: [{
+      #       catalog_id: "catalog_id",
+      #       credit_id: "credit_id",
       #       quantity: 1000000
       #     }],
       #     custom_field_values: [{

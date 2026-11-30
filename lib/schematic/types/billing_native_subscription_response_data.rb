@@ -13,6 +13,8 @@ module Schematic
 
       field :currency, -> { Schematic::Types::Currency }, optional: false, nullable: false
 
+      field :discounts, -> { Internal::Types::Array[Schematic::Types::BillingAppliedDiscountResponseData] }, optional: false, nullable: false
+
       field :id, -> { String }, optional: false, nullable: false
 
       field :lines, -> { Internal::Types::Array[Schematic::Types::BillingNativeSubscriptionLineResponseData] }, optional: false, nullable: false

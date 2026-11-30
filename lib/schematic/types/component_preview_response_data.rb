@@ -27,6 +27,8 @@ module Schematic
 
       field :custom_checkout_fields, -> { Internal::Types::Array[Schematic::Types::CheckoutFieldWithValue] }, optional: false, nullable: false
 
+      field :custom_credit_amounts, -> { Internal::Types::Array[Schematic::Types::CatalogCustomCreditAmountResponseData] }, optional: false, nullable: false
+
       field :default_plan, -> { Schematic::Types::PlanDetailResponseData }, optional: true, nullable: false
 
       field :display_settings, -> { Schematic::Types::ComponentDisplaySettings }, optional: false, nullable: false
