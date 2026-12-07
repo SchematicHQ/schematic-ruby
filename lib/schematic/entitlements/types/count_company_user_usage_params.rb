@@ -9,6 +9,8 @@ module Schematic
       class CountCompanyUserUsageParams < Internal::Types::Model
         field :company_id, -> { String }, optional: true, nullable: false
 
+        field :currency, -> { Schematic::Types::Currency }, optional: true, nullable: false
+
         field :end_time, -> { String }, optional: true, nullable: false
 
         field :feature_id, -> { String }, optional: true, nullable: false

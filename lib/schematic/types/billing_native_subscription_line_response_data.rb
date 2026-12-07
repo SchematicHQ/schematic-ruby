@@ -29,7 +29,11 @@ module Schematic
 
       field :id, -> { String }, optional: false, nullable: false
 
+      field :included_credits, -> { Internal::Types::Array[Schematic::Types::BillingNativeIncludedCreditResponseData] }, optional: false, nullable: false
+
       field :kind, -> { Schematic::Types::LineKind }, optional: false, nullable: false
+
+      field :line_key, -> { String }, optional: true, nullable: false
 
       field :quantity, -> { Integer }, optional: false, nullable: false
 

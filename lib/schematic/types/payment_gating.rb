@@ -7,6 +7,8 @@ module Schematic
     module PaymentGating
       extend Schematic::Internal::Types::Enum
 
+      DEFAULT = "default"
+      FOLLOW_STRIPE = "follow_stripe"
       KEEP_SERVING = "keep_serving"
       REVOKE_AFTER = "revoke_after"
     end

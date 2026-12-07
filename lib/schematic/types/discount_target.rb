@@ -8,6 +8,7 @@ module Schematic
       extend Schematic::Internal::Types::Enum
 
       BASE = "base"
+      LINE = "line"
       SUBSCRIPTION = "subscription"
     end
   end

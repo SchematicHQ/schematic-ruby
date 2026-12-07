@@ -1445,6 +1445,7 @@ module Schematic
       # @option request_options [Hash{String => Object}] :additional_body_parameters
       # @option request_options [Integer] :timeout_in_seconds
       # @option params [String] :company_id
+      # @option params [Schematic::Types::Currency, nil] :currency
       # @option params [String, nil] :end_time
       # @option params [String, nil] :feature_id
       # @option params [Schematic::Types::UserUsageMetric] :metric
@@ -1455,9 +1456,10 @@ module Schematic
       # @example
       #   client.entitlements.list_company_user_usage(
       #     company_id: "company_id",
+      #     currency: "aed",
       #     end_time: "2024-01-15T09:30:00Z",
       #     feature_id: "feature_id",
-      #     metric: "credits",
+      #     metric: "cost",
       #     limit: 1000000,
       #     offset: 1000000,
       #     start_time: "2024-01-15T09:30:00Z"
@@ -1468,6 +1470,7 @@ module Schematic
         params = Schematic::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
         query_params["company_id"] = params[:company_id] if params.key?(:company_id)
+        query_params["currency"] = params[:currency] if params.key?(:currency)
         query_params["end_time"] = params[:end_time] if params.key?(:end_time)
         query_params["feature_id"] = params[:feature_id] if params.key?(:feature_id)
         query_params["metric"] = params[:metric] if params.key?(:metric)
@@ -1511,6 +1514,7 @@ module Schematic
       # @option request_options [Hash{String => Object}] :additional_body_parameters
       # @option request_options [Integer] :timeout_in_seconds
       # @option params [String] :company_id
+      # @option params [Schematic::Types::Currency, nil] :currency
       # @option params [String, nil] :end_time
       # @option params [String, nil] :feature_id
       # @option params [Schematic::Types::UserUsageMetric] :metric
@@ -1521,9 +1525,10 @@ module Schematic
       # @example
       #   client.entitlements.count_company_user_usage(
       #     company_id: "company_id",
+      #     currency: "aed",
       #     end_time: "2024-01-15T09:30:00Z",
       #     feature_id: "feature_id",
-      #     metric: "credits",
+      #     metric: "cost",
       #     limit: 1000000,
       #     offset: 1000000,
       #     start_time: "2024-01-15T09:30:00Z"
@@ -1534,6 +1539,7 @@ module Schematic
         params = Schematic::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
         query_params["company_id"] = params[:company_id] if params.key?(:company_id)
+        query_params["currency"] = params[:currency] if params.key?(:currency)
         query_params["end_time"] = params[:end_time] if params.key?(:end_time)
         query_params["feature_id"] = params[:feature_id] if params.key?(:feature_id)
         query_params["metric"] = params[:metric] if params.key?(:metric)

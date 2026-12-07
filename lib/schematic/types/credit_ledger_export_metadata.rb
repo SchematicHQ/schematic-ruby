@@ -15,8 +15,6 @@ module Schematic
 
       field :feature_id, -> { String }, optional: true, nullable: false
 
-      field :notification_email_recipient_email_addresses, -> { Internal::Types::Array[String] }, optional: true, nullable: false
-
       field :source_event_id, -> { String }, optional: true, nullable: false
 
       field :start_time, -> { String }, optional: true, nullable: false

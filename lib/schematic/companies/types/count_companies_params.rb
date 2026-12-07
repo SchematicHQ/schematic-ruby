@@ -9,7 +9,11 @@ module Schematic
       class CountCompaniesParams < Internal::Types::Model
         field :cancel_at_period_end, -> { Internal::Types::Boolean }, optional: true, nullable: false
 
+        field :company_type, -> { String }, optional: true, nullable: false
+
         field :credit_type_ids, -> { Internal::Types::Array[String] }, optional: true, nullable: false
+
+        field :exclude_children, -> { Internal::Types::Boolean }, optional: true, nullable: false
 
         field :has_scheduled_downgrade, -> { Internal::Types::Boolean }, optional: true, nullable: false
 
@@ -20,6 +24,8 @@ module Schematic
         field :monetized_subscriptions, -> { Internal::Types::Boolean }, optional: true, nullable: false
 
         field :offset, -> { Integer }, optional: true, nullable: false
+
+        field :parent_id, -> { String }, optional: true, nullable: false
 
         field :plan_id, -> { String }, optional: true, nullable: false
 

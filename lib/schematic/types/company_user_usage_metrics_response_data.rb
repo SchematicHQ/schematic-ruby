@@ -5,6 +5,8 @@ require_relative "../../schematic"
 module Schematic
   module Types
     class CompanyUserUsageMetricsResponseData < Internal::Types::Model
+      field :cost_currencies, -> { Internal::Types::Array[Schematic::Types::Currency] }, optional: false, nullable: false
+
       field :end_time, -> { String }, optional: false, nullable: false
 
       field :features, -> { Internal::Types::Array[Schematic::Types::FeatureResponseData] }, optional: false, nullable: false

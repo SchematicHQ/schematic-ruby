@@ -9,8 +9,6 @@ module Schematic
 
       field :end_time, -> { String }, optional: true, nullable: false
 
-      field :notification_email_recipient_email_addresses, -> { Internal::Types::Array[String] }, optional: true, nullable: false
-
       field :q, -> { String }, optional: true, nullable: false
 
       field :start_time, -> { String }, optional: true, nullable: false

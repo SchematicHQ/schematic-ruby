@@ -7,6 +7,10 @@ module Schematic
     class PreviewSubscriptionDiscountResponseData < Internal::Types::Model
       field :amount_off, -> { Integer }, optional: true, nullable: false
 
+      field :amount_off_per_period, -> { Integer }, optional: true, nullable: false
+
+      field :applies_to, -> { Schematic::Types::DiscountTarget }, optional: true, nullable: false
+
       field :coupon_name, -> { String }, optional: false, nullable: false
 
       field :currency, -> { Schematic::Types::Currency }, optional: true, nullable: false
@@ -20,6 +24,8 @@ module Schematic
       field :ended_at, -> { String }, optional: true, nullable: false
 
       field :is_active, -> { Internal::Types::Boolean }, optional: false, nullable: false
+
+      field :line_key, -> { String }, optional: true, nullable: false
 
       field :percent_off, -> { Float }, optional: true, nullable: false
 
