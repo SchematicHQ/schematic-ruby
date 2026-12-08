@@ -7,6 +7,7 @@ module Schematic
     module UserUsageMetric
       extend Schematic::Internal::Types::Enum
 
+      COST = "cost"
       CREDITS = "credits"
       FEATURE = "feature"
     end

@@ -19,6 +19,10 @@ module Schematic
 
       field :company_id, -> { String }, optional: false, nullable: false
 
+      field :cost, -> { String }, optional: true, nullable: false
+
+      field :cost_currency, -> { String }, optional: true, nullable: false
+
       field :credit, -> { Schematic::Types::BillingCreditLedgerResponseData }, optional: true, nullable: false
 
       field :credit_name, -> { String }, optional: false, nullable: false

@@ -49,6 +49,10 @@ module Schematic
 
       field :overdraft_limit, -> { Float }, optional: true, nullable: false
 
+      field :overdraft_max_limit, -> { Float }, optional: true, nullable: false
+
+      field :overdraft_user_controlled, -> { Internal::Types::Boolean }, optional: true, nullable: false
+
       field :postpaid_enabled, -> { Internal::Types::Boolean }, optional: true, nullable: false
 
       field :postpaid_rate_per_unit, -> { Integer }, optional: true, nullable: false

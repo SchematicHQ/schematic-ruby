@@ -21,8 +21,6 @@ module Schematic
 
       field :monetized_subscriptions, -> { Internal::Types::Boolean }, optional: true, nullable: false
 
-      field :notification_email_recipient_email_addresses, -> { Internal::Types::Array[String] }, optional: true, nullable: false
-
       field :plan_id, -> { String }, optional: true, nullable: false
 
       field :plan_ids, -> { Internal::Types::Array[String] }, optional: true, nullable: false

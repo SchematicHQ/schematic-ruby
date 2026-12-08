@@ -1796,6 +1796,54 @@ client.billing.create_discount(
 </dl>
 </details>
 
+<details><summary><code>client.billing.<a href="/lib/schematic/billing/client.rb">get_discount</a>(discount_id:) -> Schematic::Billing::Types::GetDiscountResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.billing.get_discount(discount_id: "discount_id")
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**discount_id:** `String` — discount_id
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Schematic::Billing::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.billing.<a href="/lib/schematic/billing/client.rb">update_discount</a>(discount_id:, request) -> Schematic::Billing::Types::UpdateDiscountResponse</code></summary>
 <dl>
 <dd>
@@ -1872,6 +1920,54 @@ client.billing.update_discount(
 
 ```ruby
 client.billing.archive_discount(discount_id: "discount_id")
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**discount_id:** `String` — discount_id
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Schematic::Billing::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.billing.<a href="/lib/schematic/billing/client.rb">get_discount_usage</a>(discount_id:) -> Schematic::Billing::Types::GetDiscountUsageResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.billing.get_discount_usage(discount_id: "discount_id")
 ```
 </dd>
 </dl>
@@ -4321,7 +4417,7 @@ client.billing.update_billing_settings
 <dl>
 <dd>
 
-**default_provider_type:** `Schematic::Types::BillingProviderType` 
+**default_provider_type:** `Schematic::Types::BillingProviderType` — The provider that bills new plans and contracts when nothing else names one. Stripe needs a Stripe connection that bills, and Schematic needs Schematic Billing on. Send null to use the connected provider.
     
 </dd>
 </dl>
@@ -4330,6 +4426,14 @@ client.billing.update_billing_settings
 <dd>
 
 **invoice_reply_to_email:** `String` — Where a payer's reply to an invoice email goes. Schematic sends no invoice email until it is set. Send null to clear it.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**schematic_billing_enabled:** `Internal::Types::Boolean` — Whether Schematic can bill new plans in this environment. Turning it off stops new Schematic-billed plans. Companies Schematic already bills stay on Schematic.
     
 </dd>
 </dl>
@@ -4424,6 +4528,14 @@ client.billing.upsert_billing_subscription(
 <dd>
 
 **cancel_at_period_end:** `Internal::Types::Boolean` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**cancellation_reason:** `String` — Why the provider canceled the subscription, such as payment_failed.
     
 </dd>
 </dl>
@@ -4799,6 +4911,54 @@ client.billing.end_applied_discount(
 
 ```ruby
 client.billing.move_to_default_plan(company_id: "company_id")
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**company_id:** `String` — company_id
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Schematic::Billing::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.billing.<a href="/lib/schematic/billing/client.rb">move_stripe_to_default_plan</a>(company_id:) -> Schematic::Billing::Types::MoveStripeToDefaultPlanResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.billing.move_stripe_to_default_plan(company_id: "company_id")
 ```
 </dd>
 </dl>
@@ -7035,6 +7195,180 @@ client.credits.count_credit_bundles(
 <dd>
 
 **offset:** `Integer` — Page offset (default 0)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Schematic::Credits::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.credits.<a href="/lib/schematic/credits/client.rb">list_company_credit_overdrafts</a>() -> Schematic::Credits::Types::ListCompanyCreditOverdraftsResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.credits.list_company_credit_overdrafts(company_id: "company_id")
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**company_id:** `String` — The company whose overdraft limits to list.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Schematic::Credits::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.credits.<a href="/lib/schematic/credits/client.rb">save_company_credit_overdraft</a>(request) -> Schematic::Credits::Types::SaveCompanyCreditOverdraftResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.credits.save_company_credit_overdraft(
+  company_id: "company_id",
+  credit_id: "credit_id"
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**company_id:** `String` — The company the limit applies to.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**credit_id:** `String` — The credit the limit applies to.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**overdraft_limit:** `Float` — The most the company's balance may go below zero, in credits. Caps the plan's default and any limit the company sets itself; it never raises them.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Schematic::Credits::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.credits.<a href="/lib/schematic/credits/client.rb">delete_company_credit_overdraft</a>(company_id:, credit_id:) -> </code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.credits.delete_company_credit_overdraft(
+  company_id: "company_id",
+  credit_id: "credit_id"
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**company_id:** `String` — company_id
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**credit_id:** `String` — credit_id
     
 </dd>
 </dl>
@@ -11008,10 +11342,13 @@ client.checkout.update_customer_subscription_trial_end(subscription_id: "subscri
 ```ruby
 client.companies.list_companies(
   cancel_at_period_end: true,
+  company_type: "company_type",
   credit_type_ids: ["credit_type_ids"],
+  exclude_children: true,
   has_scheduled_downgrade: true,
   ids: ["ids"],
   monetized_subscriptions: true,
+  parent_id: "parent_id",
   plan_id: "plan_id",
   plan_ids: ["plan_ids"],
   plan_version_id: "plan_version_id",
@@ -11052,7 +11389,23 @@ client.companies.list_companies(
 <dl>
 <dd>
 
+**company_type:** `String` — Filter companies by their type label
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **credit_type_ids:** `String` — Filter companies by one or more credit type IDs (each ID starts with bcrd_)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**exclude_children:** `Internal::Types::Boolean` — If true, leave out companies that have a parent. Ignored when parent_id or ids is set.
     
 </dd>
 </dl>
@@ -11077,6 +11430,14 @@ client.companies.list_companies(
 <dd>
 
 **monetized_subscriptions:** `Internal::Types::Boolean` — Filter companies that have monetized subscriptions
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**parent_id:** `String` — Filter to the children of this company (starts with comp_)
     
 </dd>
 </dl>
@@ -11543,6 +11904,118 @@ client.companies.get_company_inference_usage(
 </dl>
 </details>
 
+<details><summary><code>client.companies.<a href="/lib/schematic/companies/client.rb">set_company_parent</a>(company_id:, request) -> Schematic::Companies::Types::SetCompanyParentResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.companies.set_company_parent(company_id: "company_id")
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**company_id:** `String` — company_id
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**parent_company_id:** `String` — The ID of the parent company (starts with comp_). Send this or parent_keys.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**parent_keys:** `Internal::Types::Hash[String, String]` — Keys that identify the parent company. Send this or parent_company_id.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Schematic::Companies::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.companies.<a href="/lib/schematic/companies/client.rb">clear_company_parent</a>(company_id:) -> Schematic::Companies::Types::ClearCompanyParentResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.companies.clear_company_parent(company_id: "company_id")
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**company_id:** `String` — company_id
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Schematic::Companies::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.companies.<a href="/lib/schematic/companies/client.rb">count_companies</a>() -> Schematic::Companies::Types::CountCompaniesResponse</code></summary>
 <dl>
 <dd>
@@ -11558,10 +12031,13 @@ client.companies.get_company_inference_usage(
 ```ruby
 client.companies.count_companies(
   cancel_at_period_end: true,
+  company_type: "company_type",
   credit_type_ids: ["credit_type_ids"],
+  exclude_children: true,
   has_scheduled_downgrade: true,
   ids: ["ids"],
   monetized_subscriptions: true,
+  parent_id: "parent_id",
   plan_id: "plan_id",
   plan_ids: ["plan_ids"],
   plan_version_id: "plan_version_id",
@@ -11602,7 +12078,23 @@ client.companies.count_companies(
 <dl>
 <dd>
 
+**company_type:** `String` — Filter companies by their type label
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **credit_type_ids:** `String` — Filter companies by one or more credit type IDs (each ID starts with bcrd_)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**exclude_children:** `Internal::Types::Boolean` — If true, leave out companies that have a parent. Ignored when parent_id or ids is set.
     
 </dd>
 </dl>
@@ -11627,6 +12119,14 @@ client.companies.count_companies(
 <dd>
 
 **monetized_subscriptions:** `Internal::Types::Boolean` — Filter companies that have monetized subscriptions
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**parent_id:** `String` — Filter to the children of this company (starts with comp_)
     
 </dd>
 </dl>
@@ -17493,9 +17993,10 @@ client.entitlements.get_company_user_usage_metrics(
 ```ruby
 client.entitlements.list_company_user_usage(
   company_id: "company_id",
+  currency: "aed",
   end_time: "2024-01-15T09:30:00Z",
   feature_id: "feature_id",
-  metric: "credits",
+  metric: "cost",
   limit: 1000000,
   offset: 1000000,
   start_time: "2024-01-15T09:30:00Z"
@@ -17515,6 +18016,14 @@ client.entitlements.list_company_user_usage(
 <dd>
 
 **company_id:** `String` — Company to break usage down for
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**currency:** `Schematic::Types::Currency` — Currency to report cost in when metric is cost; defaults to the currency most of the company's priced model calls are in
     
 </dd>
 </dl>
@@ -17597,9 +18106,10 @@ client.entitlements.list_company_user_usage(
 ```ruby
 client.entitlements.count_company_user_usage(
   company_id: "company_id",
+  currency: "aed",
   end_time: "2024-01-15T09:30:00Z",
   feature_id: "feature_id",
-  metric: "credits",
+  metric: "cost",
   limit: 1000000,
   offset: 1000000,
   start_time: "2024-01-15T09:30:00Z"
@@ -17619,6 +18129,14 @@ client.entitlements.count_company_user_usage(
 <dd>
 
 **company_id:** `String` — Company to break usage down for
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**currency:** `Schematic::Types::Currency` — Currency to report cost in when metric is cost; defaults to the currency most of the company's priced model calls are in
     
 </dd>
 </dl>
@@ -19371,6 +19889,66 @@ client.plans.get_plan_version_diff(
 </dl>
 </details>
 
+<details><summary><code>client.plans.<a href="/lib/schematic/plans/client.rb">preview_native_publish</a>(plan_version_id:, request) -> Schematic::Plans::Types::PreviewNativePublishResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.plans.preview_native_publish(
+  plan_version_id: "plan_version_id",
+  excluded_company_ids: ["excluded_company_ids"],
+  migration_strategy: "end_of_billing_period"
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**plan_version_id:** `String` — plan_version_id
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `Schematic::Types::PublishPlanVersionRequestBody` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Schematic::Plans::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.plans.<a href="/lib/schematic/plans/client.rb">publish_plan_version</a>(plan_version_id:, request) -> Schematic::Plans::Types::PublishPlanVersionResponse</code></summary>
 <dl>
 <dd>
@@ -20712,6 +21290,14 @@ client.dataexports.create_data_export(
 <dd>
 
 **metadata:** `Schematic::Types::DataExportMetadata` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**notification_email_recipient_email_addresses:** `Internal::Types::Array[String]` — Account member emails to notify when the export completes; empty means the artifact is only retrievable via the API
     
 </dd>
 </dl>
@@ -24009,6 +24595,54 @@ client.integrationsapi.load_sample_data_set
 </dl>
 </details>
 
+<details><summary><code>client.integrationsapi.<a href="/lib/schematic/integrationsapi/client.rb">set_stripe_payments_only</a>(request) -> Schematic::Integrationsapi::Types::SetStripePaymentsOnlyResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.integrationsapi.set_stripe_payments_only
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**payments_only:** `Internal::Types::Boolean` — True to have Stripe only collect payments on the invoices Schematic issues. False to have Stripe bill as well.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Schematic::Integrationsapi::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.integrationsapi.<a href="/lib/schematic/integrationsapi/client.rb">get_stripe_sandbox_claim_link</a>() -> Schematic::Integrationsapi::Types::GetStripeSandboxClaimLinkResponse</code></summary>
 <dl>
 <dd>
@@ -24417,6 +25051,172 @@ client.integrationsapi.get_zuora_callout_signing_secret
 
 <dl>
 <dd>
+
+<dl>
+<dd>
+
+**request_options:** `Schematic::Integrationsapi::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.integrationsapi.<a href="/lib/schematic/integrationsapi/client.rb">list_zuora_credit_bundle_mappings</a>() -> Schematic::Integrationsapi::Types::ListZuoraCreditBundleMappingsResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.integrationsapi.list_zuora_credit_bundle_mappings(
+  limit: 1000000,
+  offset: 1000000
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**limit:** `Integer` — Page limit (default 100)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**offset:** `Integer` — Page offset (default 0)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Schematic::Integrationsapi::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.integrationsapi.<a href="/lib/schematic/integrationsapi/client.rb">upsert_zuora_credit_bundle_mapping</a>(request) -> Schematic::Integrationsapi::Types::UpsertZuoraCreditBundleMappingResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.integrationsapi.upsert_zuora_credit_bundle_mapping(
+  credit_bundle_id: "credit_bundle_id",
+  rate_plan_id: "rate_plan_id"
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**credit_bundle_id:** `String` — The credit bundle a payment for the rate plan grants
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**rate_plan_id:** `String` — ID of the Zuora product rate plan the credit pack is sold as
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Schematic::Integrationsapi::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.integrationsapi.<a href="/lib/schematic/integrationsapi/client.rb">delete_zuora_credit_bundle_mapping</a>(mapping_id:) -> Schematic::Integrationsapi::Types::DeleteZuoraCreditBundleMappingResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.integrationsapi.delete_zuora_credit_bundle_mapping(mapping_id: "mapping_id")
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**mapping_id:** `String` — mapping_id
+    
+</dd>
+</dl>
 
 <dl>
 <dd>

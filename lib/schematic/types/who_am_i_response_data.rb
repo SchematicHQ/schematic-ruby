@@ -13,6 +13,8 @@ module Schematic
 
       field :api_key_id, -> { String }, optional: true, nullable: false
 
+      field :client, -> { Schematic::Types::WhoAmIClientResponseData }, optional: true, nullable: false
+
       field :environment_id, -> { String }, optional: true, nullable: false
 
       field :environments, -> { Internal::Types::Array[Schematic::Types::EnvironmentResponseData] }, optional: false, nullable: false

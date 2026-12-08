@@ -8,6 +8,8 @@ module Schematic
 
         field :metadata, -> { Schematic::Types::DataExportMetadata }, optional: true, nullable: false
 
+        field :notification_email_recipient_email_addresses, -> { Internal::Types::Array[String] }, optional: true, nullable: false
+
         field :output_file_type, -> { Schematic::Types::DataExportOutputFileType }, optional: false, nullable: false
       end
     end

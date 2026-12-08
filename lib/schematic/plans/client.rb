@@ -1062,6 +1062,57 @@ module Schematic
       # @option params [String] :plan_version_id
       #
       # @example
+      #   client.plans.preview_native_publish(
+      #     plan_version_id: "plan_version_id",
+      #     excluded_company_ids: ["excluded_company_ids"],
+      #     migration_strategy: "end_of_billing_period"
+      #   )
+      #
+      # @return [Schematic::Plans::Types::PreviewNativePublishResponse]
+      def preview_native_publish(request_options: {}, **params)
+        params = Schematic::Internal::Types::Utils.normalize_keys(params)
+        path_param_names = %i[plan_version_id]
+        body_params = params.except(*path_param_names)
+
+        request = Schematic::Internal::JSON::Request.new(
+          base_url: request_options[:base_url],
+          method: "POST",
+          path: "plans/version/#{URI.encode_uri_component(params[:plan_version_id].to_s)}/native-publish-preview",
+          body: Schematic::Types::PublishPlanVersionRequestBody.new(body_params).to_h,
+          request_options: request_options
+        )
+        begin
+          response = @client.send(request)
+        rescue Net::HTTPRequestTimeout
+          raise Schematic::Errors::TimeoutError
+        end
+        code = response.code.to_i
+        if code.between?(200, 299)
+          (response.body.to_s.empty? ? nil : Schematic::Plans::Types::PreviewNativePublishResponse.load(response.body))
+        else
+          error_class = Schematic::Errors::ResponseError.subclass_for_code(code)
+          error_types = {
+            400 => Schematic::Types::ApiError,
+            401 => Schematic::Types::ApiError,
+            403 => Schematic::Types::ApiError,
+            404 => Schematic::Types::ApiError,
+            500 => Schematic::Types::ApiError
+          }
+          error_body = Schematic::Errors::ResponseError.load_error_body(code, response.body, error_types)
+          raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
+        end
+      end
+
+      # @param request_options [Hash]
+      # @param params [Schematic::Types::PublishPlanVersionRequestBody]
+      # @option request_options [String] :base_url
+      # @option request_options [Hash{String => Object}] :additional_headers
+      # @option request_options [Hash{String => Object}] :additional_query_parameters
+      # @option request_options [Hash{String => Object}] :additional_body_parameters
+      # @option request_options [Integer] :timeout_in_seconds
+      # @option params [String] :plan_version_id
+      #
+      # @example
       #   client.plans.publish_plan_version(
       #     plan_version_id: "plan_version_id",
       #     excluded_company_ids: ["excluded_company_ids"],

@@ -33,6 +33,10 @@ module Schematic
 
       field :billing_credit_overdraft_limit, -> { Float }, optional: true, nullable: false
 
+      field :billing_credit_overdraft_max_limit, -> { Float }, optional: true, nullable: false
+
+      field :billing_credit_overdraft_user_controlled, -> { Internal::Types::Boolean }, optional: false, nullable: false
+
       field :billing_credit_postpaid_enabled, -> { Internal::Types::Boolean }, optional: false, nullable: false
 
       field :billing_credit_postpaid_rate_per_unit, -> { Integer }, optional: true, nullable: false

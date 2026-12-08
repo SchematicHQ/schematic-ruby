@@ -19,6 +19,10 @@ module Schematic
 
       field :billing_subscriptions, -> { Internal::Types::Array[Schematic::Types::BillingSubscriptionView] }, optional: false, nullable: false
 
+      field :children_count, -> { Integer }, optional: false, nullable: false
+
+      field :company_type, -> { String }, optional: true, nullable: false
+
       field :created_at, -> { String }, optional: false, nullable: false
 
       field :custom_plan_billings, -> { Internal::Types::Array[Schematic::Types::CustomPlanBillingResponseData] }, optional: false, nullable: false
@@ -43,6 +47,8 @@ module Schematic
 
       field :name, -> { String }, optional: false, nullable: false
 
+      field :parent, -> { Schematic::Types::CompanyParentResponseData }, optional: true, nullable: false
+
       field :payment_methods, -> { Internal::Types::Array[Schematic::Types::PaymentMethodResponseData] }, optional: false, nullable: false
 
       field :pending_migration, -> { Schematic::Types::PendingMigrationResponseData }, optional: true, nullable: false
@@ -54,6 +60,8 @@ module Schematic
       field :rules, -> { Internal::Types::Array[Schematic::Types::Rule] }, optional: false, nullable: false
 
       field :scheduled_downgrade, -> { Schematic::Types::ScheduledDowngradeResponseData }, optional: true, nullable: false
+
+      field :subscription_conflicts, -> { Internal::Types::Array[Schematic::Types::SubscriptionConflictResponseData] }, optional: true, nullable: false
 
       field :traits, -> { Internal::Types::Hash[String, Object] }, optional: true, nullable: false
 

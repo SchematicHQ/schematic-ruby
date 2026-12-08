@@ -5,6 +5,8 @@ require_relative "../../schematic"
 module Schematic
   module Types
     class CompanyResponseData < Internal::Types::Model
+      field :company_type, -> { String }, optional: true, nullable: false
+
       field :created_at, -> { String }, optional: false, nullable: false
 
       field :environment_id, -> { String }, optional: false, nullable: false

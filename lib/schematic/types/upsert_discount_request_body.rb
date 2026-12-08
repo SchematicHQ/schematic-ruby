@@ -19,6 +19,8 @@ module Schematic
 
       field :kind, -> { Schematic::Types::DiscountKind }, optional: false, nullable: false
 
+      field :line_key, -> { String }, optional: true, nullable: false
+
       field :name, -> { String }, optional: false, nullable: false
 
       field :percent_off, -> { Float }, optional: true, nullable: false

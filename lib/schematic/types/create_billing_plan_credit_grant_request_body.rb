@@ -51,6 +51,10 @@ module Schematic
 
       field :overdraft_limit, -> { Float }, optional: true, nullable: false
 
+      field :overdraft_max_limit, -> { Float }, optional: true, nullable: false
+
+      field :overdraft_user_controlled, -> { Internal::Types::Boolean }, optional: true, nullable: false
+
       field :plan_id, -> { String }, optional: false, nullable: false
 
       field :plan_version_id, -> { String }, optional: true, nullable: false

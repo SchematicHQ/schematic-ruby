@@ -18,10 +18,13 @@ module Schematic
       # @option request_options [Hash{String => Object}] :additional_body_parameters
       # @option request_options [Integer] :timeout_in_seconds
       # @option params [Boolean, nil] :cancel_at_period_end
+      # @option params [String, nil] :company_type
       # @option params [String, nil] :credit_type_ids
+      # @option params [Boolean, nil] :exclude_children
       # @option params [Boolean, nil] :has_scheduled_downgrade
       # @option params [String, nil] :ids
       # @option params [Boolean, nil] :monetized_subscriptions
+      # @option params [String, nil] :parent_id
       # @option params [String, nil] :plan_id
       # @option params [String, nil] :plan_ids
       # @option params [String, nil] :plan_version_id
@@ -43,10 +46,13 @@ module Schematic
       # @example
       #   client.companies.list_companies(
       #     cancel_at_period_end: true,
+      #     company_type: "company_type",
       #     credit_type_ids: ["credit_type_ids"],
+      #     exclude_children: true,
       #     has_scheduled_downgrade: true,
       #     ids: ["ids"],
       #     monetized_subscriptions: true,
+      #     parent_id: "parent_id",
       #     plan_id: "plan_id",
       #     plan_ids: ["plan_ids"],
       #     plan_version_id: "plan_version_id",
@@ -71,10 +77,13 @@ module Schematic
         params = Schematic::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
         query_params["cancel_at_period_end"] = params[:cancel_at_period_end] if params.key?(:cancel_at_period_end)
+        query_params["company_type"] = params[:company_type] if params.key?(:company_type)
         query_params["credit_type_ids"] = params[:credit_type_ids] if params.key?(:credit_type_ids)
+        query_params["exclude_children"] = params[:exclude_children] if params.key?(:exclude_children)
         query_params["has_scheduled_downgrade"] = params[:has_scheduled_downgrade] if params.key?(:has_scheduled_downgrade)
         query_params["ids"] = params[:ids] if params.key?(:ids)
         query_params["monetized_subscriptions"] = params[:monetized_subscriptions] if params.key?(:monetized_subscriptions)
+        query_params["parent_id"] = params[:parent_id] if params.key?(:parent_id)
         query_params["plan_id"] = params[:plan_id] if params.key?(:plan_id)
         query_params["plan_ids"] = params[:plan_ids] if params.key?(:plan_ids)
         query_params["plan_version_id"] = params[:plan_version_id] if params.key?(:plan_version_id)
@@ -373,6 +382,97 @@ module Schematic
       end
 
       # @param request_options [Hash]
+      # @param params [Schematic::Companies::Types::SetCompanyParentRequestBody]
+      # @option request_options [String] :base_url
+      # @option request_options [Hash{String => Object}] :additional_headers
+      # @option request_options [Hash{String => Object}] :additional_query_parameters
+      # @option request_options [Hash{String => Object}] :additional_body_parameters
+      # @option request_options [Integer] :timeout_in_seconds
+      # @option params [String] :company_id
+      #
+      # @example
+      #   client.companies.set_company_parent(company_id: "company_id")
+      #
+      # @return [Schematic::Companies::Types::SetCompanyParentResponse]
+      def set_company_parent(request_options: {}, **params)
+        params = Schematic::Internal::Types::Utils.normalize_keys(params)
+        request_data = Schematic::Companies::Types::SetCompanyParentRequestBody.new(params).to_h
+        non_body_param_names = %w[company_id]
+        body = request_data.except(*non_body_param_names)
+
+        request = Schematic::Internal::JSON::Request.new(
+          base_url: request_options[:base_url],
+          method: "PUT",
+          path: "companies/#{URI.encode_uri_component(params[:company_id].to_s)}/parent",
+          body: body,
+          request_options: request_options
+        )
+        begin
+          response = @client.send(request)
+        rescue Net::HTTPRequestTimeout
+          raise Schematic::Errors::TimeoutError
+        end
+        code = response.code.to_i
+        if code.between?(200, 299)
+          (response.body.to_s.empty? ? nil : Schematic::Companies::Types::SetCompanyParentResponse.load(response.body))
+        else
+          error_class = Schematic::Errors::ResponseError.subclass_for_code(code)
+          error_types = {
+            400 => Schematic::Types::ApiError,
+            401 => Schematic::Types::ApiError,
+            403 => Schematic::Types::ApiError,
+            404 => Schematic::Types::ApiError,
+            500 => Schematic::Types::ApiError
+          }
+          error_body = Schematic::Errors::ResponseError.load_error_body(code, response.body, error_types)
+          raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
+        end
+      end
+
+      # @param request_options [Hash]
+      # @param params [Hash]
+      # @option request_options [String] :base_url
+      # @option request_options [Hash{String => Object}] :additional_headers
+      # @option request_options [Hash{String => Object}] :additional_query_parameters
+      # @option request_options [Hash{String => Object}] :additional_body_parameters
+      # @option request_options [Integer] :timeout_in_seconds
+      # @option params [String] :company_id
+      #
+      # @example
+      #   client.companies.clear_company_parent(company_id: "company_id")
+      #
+      # @return [Schematic::Companies::Types::ClearCompanyParentResponse]
+      def clear_company_parent(request_options: {}, **params)
+        params = Schematic::Internal::Types::Utils.normalize_keys(params)
+        request = Schematic::Internal::JSON::Request.new(
+          base_url: request_options[:base_url],
+          method: "DELETE",
+          path: "companies/#{URI.encode_uri_component(params[:company_id].to_s)}/parent",
+          request_options: request_options
+        )
+        begin
+          response = @client.send(request)
+        rescue Net::HTTPRequestTimeout
+          raise Schematic::Errors::TimeoutError
+        end
+        code = response.code.to_i
+        if code.between?(200, 299)
+          (response.body.to_s.empty? ? nil : Schematic::Companies::Types::ClearCompanyParentResponse.load(response.body))
+        else
+          error_class = Schematic::Errors::ResponseError.subclass_for_code(code)
+          error_types = {
+            400 => Schematic::Types::ApiError,
+            401 => Schematic::Types::ApiError,
+            403 => Schematic::Types::ApiError,
+            404 => Schematic::Types::ApiError,
+            500 => Schematic::Types::ApiError
+          }
+          error_body = Schematic::Errors::ResponseError.load_error_body(code, response.body, error_types)
+          raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
+        end
+      end
+
+      # @param request_options [Hash]
       # @param params [Hash]
       # @option request_options [String] :base_url
       # @option request_options [Hash{String => Object}] :additional_headers
@@ -380,10 +480,13 @@ module Schematic
       # @option request_options [Hash{String => Object}] :additional_body_parameters
       # @option request_options [Integer] :timeout_in_seconds
       # @option params [Boolean, nil] :cancel_at_period_end
+      # @option params [String, nil] :company_type
       # @option params [String, nil] :credit_type_ids
+      # @option params [Boolean, nil] :exclude_children
       # @option params [Boolean, nil] :has_scheduled_downgrade
       # @option params [String, nil] :ids
       # @option params [Boolean, nil] :monetized_subscriptions
+      # @option params [String, nil] :parent_id
       # @option params [String, nil] :plan_id
       # @option params [String, nil] :plan_ids
       # @option params [String, nil] :plan_version_id
@@ -405,10 +508,13 @@ module Schematic
       # @example
       #   client.companies.count_companies(
       #     cancel_at_period_end: true,
+      #     company_type: "company_type",
       #     credit_type_ids: ["credit_type_ids"],
+      #     exclude_children: true,
       #     has_scheduled_downgrade: true,
       #     ids: ["ids"],
       #     monetized_subscriptions: true,
+      #     parent_id: "parent_id",
       #     plan_id: "plan_id",
       #     plan_ids: ["plan_ids"],
       #     plan_version_id: "plan_version_id",
@@ -433,10 +539,13 @@ module Schematic
         params = Schematic::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
         query_params["cancel_at_period_end"] = params[:cancel_at_period_end] if params.key?(:cancel_at_period_end)
+        query_params["company_type"] = params[:company_type] if params.key?(:company_type)
         query_params["credit_type_ids"] = params[:credit_type_ids] if params.key?(:credit_type_ids)
+        query_params["exclude_children"] = params[:exclude_children] if params.key?(:exclude_children)
         query_params["has_scheduled_downgrade"] = params[:has_scheduled_downgrade] if params.key?(:has_scheduled_downgrade)
         query_params["ids"] = params[:ids] if params.key?(:ids)
         query_params["monetized_subscriptions"] = params[:monetized_subscriptions] if params.key?(:monetized_subscriptions)
+        query_params["parent_id"] = params[:parent_id] if params.key?(:parent_id)
         query_params["plan_id"] = params[:plan_id] if params.key?(:plan_id)
         query_params["plan_ids"] = params[:plan_ids] if params.key?(:plan_ids)
         query_params["plan_version_id"] = params[:plan_version_id] if params.key?(:plan_version_id)

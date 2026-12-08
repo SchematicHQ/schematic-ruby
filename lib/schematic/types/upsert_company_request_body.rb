@@ -9,6 +9,8 @@ module Schematic
 
       field :base_plan_price_id, -> { String }, optional: true, nullable: false
 
+      field :company_type, -> { String }, optional: true, nullable: false
+
       field :id, -> { String }, optional: true, nullable: false
 
       field :keys, -> { Internal::Types::Hash[String, String] }, optional: false, nullable: false
@@ -16,6 +18,10 @@ module Schematic
       field :last_seen_at, -> { String }, optional: true, nullable: false
 
       field :name, -> { String }, optional: true, nullable: false
+
+      field :parent_company_id, -> { String }, optional: true, nullable: false
+
+      field :parent_keys, -> { Internal::Types::Hash[String, String] }, optional: true, nullable: false
 
       field :prevent_key_remap, -> { Internal::Types::Boolean }, optional: true, nullable: false
 

@@ -14,8 +14,6 @@ module Schematic
 
       field :ids, -> { Internal::Types::Array[String] }, optional: true, nullable: false
 
-      field :notification_email_recipient_email_addresses, -> { Internal::Types::Array[String] }, optional: true, nullable: false
-
       field :plan_id, -> { String }, optional: true, nullable: false
 
       field :q, -> { String }, optional: true, nullable: false

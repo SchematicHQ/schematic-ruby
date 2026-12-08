@@ -41,6 +41,8 @@ module Schematic
 
       field :days_until_due, -> { Integer }, optional: true, nullable: false
 
+      field :discounts, -> { Internal::Types::Array[Schematic::Types::SetDiscount] }, optional: true, nullable: false
+
       field :paid_outside_stripe, -> { Internal::Types::Boolean }, optional: true, nullable: false
 
       field :pay_in_advance_entitlements, -> { Internal::Types::Array[Schematic::Types::UpdatePayInAdvanceRequestBody] }, optional: false, nullable: false

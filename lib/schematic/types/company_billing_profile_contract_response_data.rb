@@ -39,6 +39,12 @@ module Schematic
 
       field :payment_gating, -> { Schematic::Types::PaymentGating }, optional: false, nullable: false
 
+      field :payment_gating_default, -> { Schematic::Types::PaymentGating }, optional: true, nullable: false
+
+      field :payment_gating_in_force, -> { Schematic::Types::PaymentGating }, optional: true, nullable: false
+
+      field :payment_gating_source, -> { Schematic::Types::PaymentGatingSource }, optional: true, nullable: false
+
       field :payment_method_id, -> { String }, optional: true, nullable: false
 
       field :postpaid, -> { Schematic::Types::ContractPostpaidResponseData }, optional: true, nullable: false
@@ -48,6 +54,8 @@ module Schematic
       field :provider_type, -> { Schematic::Types::BillingProviderType }, optional: false, nullable: false
 
       field :purchase_order, -> { String }, optional: true, nullable: false
+
+      field :stripe_unpaid, -> { Schematic::Types::ContractStripeUnpaidResponseData }, optional: true, nullable: false
 
       field :updated_at, -> { String }, optional: false, nullable: false
     end

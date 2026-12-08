@@ -12,6 +12,8 @@ module Schematic
 
         field :cancel_at_period_end, -> { Internal::Types::Boolean }, optional: false, nullable: false
 
+        field :cancellation_reason, -> { String }, optional: true, nullable: false
+
         field :company_id, -> { String }, optional: true, nullable: false
 
         field :currency, -> { Schematic::Types::Currency }, optional: false, nullable: false
