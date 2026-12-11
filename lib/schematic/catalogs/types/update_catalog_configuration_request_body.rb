@@ -6,6 +6,8 @@ module Schematic
       class UpdateCatalogConfigurationRequestBody < Internal::Types::Model
         field :catalog_id, -> { String }, optional: false, nullable: false
 
+        field :billing_provider, -> { Schematic::Types::BillingProviderType }, optional: true, nullable: false
+
         field :custom_credit_amounts, -> { Internal::Types::Array[Schematic::Types::CatalogCustomCreditAmount] }, optional: true, nullable: false
 
         field :custom_plan_cta_text, -> { String }, optional: true, nullable: false

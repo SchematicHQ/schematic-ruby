@@ -9,6 +9,7 @@ module Schematic
 
       ADMIN = "admin"
       COMPANY = "company"
+      CONTRACT = "contract"
       PLAN = "plan"
     end
   end

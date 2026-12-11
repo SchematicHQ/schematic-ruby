@@ -62,6 +62,8 @@ module Schematic
       field :trial_expiry_plan_price_id, -> { String }, optional: true, nullable: false
 
       field :trial_payment_method_required, -> { Internal::Types::Boolean }, optional: true, nullable: false
+
+      field :upgrade_activation, -> { Schematic::Types::UpgradeActivation }, optional: false, nullable: false
     end
   end
 end

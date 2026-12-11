@@ -27,6 +27,8 @@ module Schematic
 
       field :custom_plan_billings, -> { Internal::Types::Array[Schematic::Types::CustomPlanBillingResponseData] }, optional: false, nullable: false
 
+      field :custom_plan_rules, -> { Internal::Types::Array[Schematic::Types::Rule] }, optional: false, nullable: false
+
       field :default_payment_method, -> { Schematic::Types::PaymentMethodResponseData }, optional: true, nullable: false
 
       field :entitlements, -> { Internal::Types::Array[Schematic::Types::FeatureEntitlement] }, optional: false, nullable: false
@@ -37,6 +39,8 @@ module Schematic
 
       field :id, -> { String }, optional: false, nullable: false
 
+      field :inherited_rules, -> { Internal::Types::Array[Schematic::Types::Rule] }, optional: false, nullable: false
+
       field :keys, -> { Internal::Types::Array[Schematic::Types::EntityKeyDetailResponseData] }, optional: false, nullable: false
 
       field :last_seen_at, -> { String }, optional: true, nullable: false
@@ -46,6 +50,8 @@ module Schematic
       field :metrics, -> { Internal::Types::Array[Schematic::Types::CompanyEventPeriodMetricsResponseData] }, optional: false, nullable: false
 
       field :name, -> { String }, optional: false, nullable: false
+
+      field :next_term_failure, -> { Schematic::Types::NextTermFailureResponseData }, optional: true, nullable: false
 
       field :parent, -> { Schematic::Types::CompanyParentResponseData }, optional: true, nullable: false
 

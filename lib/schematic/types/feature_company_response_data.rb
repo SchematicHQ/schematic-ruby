@@ -51,6 +51,8 @@ module Schematic
 
       field :has_valid_allocation, -> { Internal::Types::Boolean }, optional: true, nullable: false
 
+      field :inherited_from_company_id, -> { String }, optional: true, nullable: false
+
       field :is_unlimited, -> { Internal::Types::Boolean }, optional: true, nullable: false
 
       field :metric_reset_at, -> { String }, optional: true, nullable: false

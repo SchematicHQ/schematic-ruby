@@ -19,6 +19,8 @@ module Schematic
 
       field :resource_type, -> { String }, optional: false, nullable: false
 
+      field :scopes, -> { Internal::Types::Hash[String, Internal::Types::Hash[String, String]] }, optional: false, nullable: false
+
       field :token, -> { String }, optional: false, nullable: false
 
       field :updated_at, -> { String }, optional: false, nullable: false

@@ -23,6 +23,8 @@ module Schematic
 
       field :rate_plan_id, -> { String }, optional: false, nullable: false
 
+      field :rate_plan_name, -> { String }, optional: true, nullable: false
+
       field :updated_at, -> { String }, optional: false, nullable: false
     end
   end

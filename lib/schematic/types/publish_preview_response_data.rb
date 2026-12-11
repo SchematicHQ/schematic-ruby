@@ -21,6 +21,8 @@ module Schematic
 
       field :default_days_until_due, -> { Integer }, optional: false, nullable: false
 
+      field :default_end_date, -> { String }, optional: true, nullable: false
+
       field :default_send_invoice, -> { Internal::Types::Boolean }, optional: false, nullable: false
 
       field :earliest_end_date, -> { String }, optional: true, nullable: false

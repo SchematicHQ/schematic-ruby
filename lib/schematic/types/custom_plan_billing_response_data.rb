@@ -7,6 +7,8 @@ module Schematic
     class CustomPlanBillingResponseData < Internal::Types::Model
       field :activation_strategy, -> { Schematic::Types::CustomPlanActivationStrategy }, optional: false, nullable: false
 
+      field :awaiting_start, -> { Internal::Types::Boolean }, optional: false, nullable: false
+
       field :billing_cycle_anchor, -> { String }, optional: true, nullable: false
 
       field :billing_entity_id, -> { String }, optional: true, nullable: false
@@ -15,7 +17,11 @@ module Schematic
 
       field :checkout_id, -> { String }, optional: true, nullable: false
 
+      field :collection_method, -> { Schematic::Types::BillingCollectionMethod }, optional: false, nullable: false
+
       field :company_id, -> { String }, optional: false, nullable: false
+
+      field :coupon_external_id, -> { String }, optional: true, nullable: false
 
       field :created_at, -> { String }, optional: false, nullable: false
 

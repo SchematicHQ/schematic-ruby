@@ -4,6 +4,8 @@ module Schematic
   module Plans
     module Types
       class CreateCustomPlanRequestBody < Internal::Types::Model
+        field :billing_provider, -> { Schematic::Types::BillingProviderType }, optional: true, nullable: false
+
         field :company_id, -> { String }, optional: false, nullable: false
 
         field :copied_from_plan_id, -> { String }, optional: true, nullable: false

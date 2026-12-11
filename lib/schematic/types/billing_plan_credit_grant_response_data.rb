@@ -79,6 +79,8 @@ module Schematic
 
       field :postpaid_rate_per_unit_decimal, -> { String }, optional: true, nullable: false
 
+      field :postpaid_user_controlled, -> { Internal::Types::Boolean }, optional: false, nullable: false
+
       field :price, -> { Schematic::Types::BillingPriceResponseData }, optional: true, nullable: false
 
       field :price_tiers, -> { Internal::Types::Array[Schematic::Types::BillingPlanCreditGrantPriceTierResponseData] }, optional: false, nullable: false

@@ -15,6 +15,8 @@ module Schematic
 
       field :credit_bundle_id, -> { String }, optional: true, nullable: false
 
+      field :credit_bundle_name, -> { String }, optional: true, nullable: false
+
       field :credit_icon, -> { String }, optional: true, nullable: false
 
       field :credit_id, -> { String }, optional: false, nullable: false

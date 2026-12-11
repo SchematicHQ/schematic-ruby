@@ -53,6 +53,8 @@ module Schematic
 
       field :tax_id, -> { Schematic::Types::TaxIdInput }, optional: true, nullable: false
 
+      field :term, -> { Schematic::Types::PlanVersionTerm }, optional: true, nullable: false
+
       field :trial_end, -> { String }, optional: true, nullable: false
 
       field :trial_end_behavior, -> { Schematic::Types::BillingSubscriptionTrialEndSetting }, optional: true, nullable: false

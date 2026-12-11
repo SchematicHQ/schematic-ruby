@@ -29,6 +29,8 @@ module Schematic
 
       field :expired_at, -> { String }, optional: true, nullable: false
 
+      field :held_until, -> { String }, optional: true, nullable: false
+
       field :id, -> { String }, optional: false, nullable: false
 
       field :interval, -> { String }, optional: false, nullable: false
@@ -44,6 +46,8 @@ module Schematic
       field :pause_resumes_at, -> { Integer }, optional: true, nullable: false
 
       field :paused_at, -> { String }, optional: true, nullable: false
+
+      field :payment_failure, -> { Schematic::Types::PaymentFailureResponseData }, optional: true, nullable: false
 
       field :period_end, -> { Integer }, optional: false, nullable: false
 

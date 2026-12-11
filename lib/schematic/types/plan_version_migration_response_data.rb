@@ -43,6 +43,8 @@ module Schematic
 
       field :strategy, -> { Schematic::Types::PlanVersionMigrationStrategy }, optional: false, nullable: false
 
+      field :term, -> { Schematic::Types::PlanVersionTerm }, optional: false, nullable: false
+
       field :total_companies, -> { Integer }, optional: false, nullable: false
 
       field :updated_at, -> { String }, optional: false, nullable: false
