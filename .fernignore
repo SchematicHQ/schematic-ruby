@@ -25,6 +25,7 @@ test/context_signature_test.rb
 test/conformance_test.rb
 test/credits_test.rb
 test/custom.test.rb
+test/parent_companies_test.rb
 test/event_quantities_test.rb
 test/lease_support.rb
 test/rules_engine_clock_test.rb
