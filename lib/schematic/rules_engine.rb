@@ -19,6 +19,7 @@ module Schematic
       @get_result_json_fn = nil
       @get_result_json_length_fn = nil
       @get_version_key_fn = nil
+      @merge_parent_fn = nil
     end
 
     def initialize!
@@ -56,6 +57,8 @@ module Schematic
         @get_result_json_fn = export_func("getResultJson")
         @get_result_json_length_fn = export_func("getResultJsonLength")
         @get_version_key_fn = export_func("get_version_key_wasm")
+        # Absent before engine 0.12.0; a child company then falls back to the API.
+        @merge_parent_fn = @instance.export("mergeParentCombined")&.to_func
 
         @initialized = true
         @logger.debug("WASM rules engine initialized")
@@ -96,43 +99,40 @@ module Schematic
     # without a rate cost nothing; an absent or zero quantity means one. It
     # ranks below credit_cost and above event_usage and usage, and the engine
     # reads its values as floats, so unlike event_usage they are not rounded.
-    def check_flag_with_options(flag, company = nil, user = nil, options = nil)
+    #
+    # parent is the cached parent of a company that names one in parent_id. The
+    # engine pools the parent's credits into a copy of the company before it
+    # evaluates.
+    def check_flag_with_options(flag, company = nil, user = nil, options = nil, parent: nil)
       raise "WASM rules engine not initialized" unless @initialized
 
       # Build combined JSON envelope (same format as Python/C#)
       envelope = { flag: strip_nulls(flag) }
       envelope[:company] = strip_nulls(company) if company
       envelope[:user] = strip_nulls(user) if user
+      envelope[:parent] = strip_nulls(parent) if company && parent
       # Omitted entirely when empty, so the engine uses its own defaults.
       envelope[:options] = strip_nulls(engine_options(options)) if options && !options.empty?
 
-      json_bytes = JSON.generate(envelope).encode("UTF-8")
-
-      @mutex.synchronize do
-        ptr = @alloc_fn.call(json_bytes.bytesize)
-        begin
-          @memory.write(ptr, json_bytes)
-
-          # Supply the host's current time so the engine can compute
-          # metric-period reset timestamps (SCHY-471). No-op on older wasm.
-          @set_time_fn&.call((Time.now.to_f * 1000).to_i)
-
-          result_len = @check_flag_fn.call(ptr, json_bytes.bytesize)
-
-          raise "WASM checkFlagCombined returned error" if result_len.negative?
-
-          result_ptr = @get_result_json_fn.call
-          actual_len = @get_result_json_length_fn.call
-          result_json = @memory.read(result_ptr, actual_len).force_encoding("UTF-8")
-
-          normalize_keys(JSON.parse(result_json, symbolize_names: true))
-        ensure
-          @dealloc_fn.call(ptr, json_bytes.bytesize)
-        end
-      end
+      result_json = call_export(@check_flag_fn, "checkFlagCombined", envelope, set_time: true)
+      normalize_keys(JSON.parse(result_json, symbolize_names: true))
     rescue StandardError => e
       @logger.error("WASM check_flag failed: #{e.message}")
       raise
+    end
+
+    def merge_parent_supported?
+      @initialized && !@merge_parent_fn.nil?
+    end
+
+    # The company with its parent's credits pooled in, as the engine would
+    # evaluate it, and with parent_id cleared so a second merge changes nothing.
+    def merge_parent(company, parent)
+      raise "WASM rules engine not initialized" unless @initialized
+      raise "WASM export 'mergeParentCombined' not found" unless @merge_parent_fn
+
+      envelope = { company: strip_nulls(company), parent: strip_nulls(parent) }
+      JSON.parse(call_export(@merge_parent_fn, "mergeParentCombined", envelope), symbolize_names: true)
     end
 
     def version_key
@@ -148,6 +148,30 @@ module Schematic
     end
 
     private
+
+    def call_export(func, name, envelope, set_time: false)
+      json_bytes = JSON.generate(envelope).encode("UTF-8")
+
+      @mutex.synchronize do
+        ptr = @alloc_fn.call(json_bytes.bytesize)
+        begin
+          @memory.write(ptr, json_bytes)
+
+          # Supply the host's current time so the engine can compute
+          # metric-period reset timestamps (SCHY-471). No-op on older wasm.
+          @set_time_fn&.call((Time.now.to_f * 1000).to_i) if set_time
+
+          result_len = func.call(ptr, json_bytes.bytesize)
+          raise "WASM #{name} returned error" if result_len.negative?
+
+          result_ptr = @get_result_json_fn.call
+          actual_len = @get_result_json_length_fn.call
+          @memory.read(result_ptr, actual_len).force_encoding("UTF-8")
+        ensure
+          @dealloc_fn.call(ptr, json_bytes.bytesize)
+        end
+      end
+    end
 
     # The options as the engine takes them. usage and event_usage.quantity
     # deserialize as i64 there, so a value with a decimal point fails the whole

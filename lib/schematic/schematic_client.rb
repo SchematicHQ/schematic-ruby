@@ -1379,7 +1379,7 @@ module Schematic
       company[:keys] || company["keys"]
     end
 
-    # get_company waits on the DataStream's own resource timeout, which is many
+    # The fetch waits on the DataStream's own resource timeout, which is many
     # times the prewarm budget, so it runs on a thread joined to what is left.
     # An abandoned fetch is left to finish: it still warms the cache for the
     # next poll or the first real check.
@@ -1387,7 +1387,7 @@ module Schematic
       remaining = deadline - monotonic_ms
       return nil if remaining <= 0
 
-      fetch = Thread.new { @datastream_client.get_company(company) }
+      fetch = Thread.new { @datastream_client.get_company_without_parent(company) }
       fetch.abort_on_exception = false
       resolved = fetch.join(remaining / 1000.0)&.value
       resolved && (resolved[:id] || resolved["id"])
