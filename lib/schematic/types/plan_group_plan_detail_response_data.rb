@@ -15,6 +15,8 @@ module Schematic
 
       field :billing_product, -> { Schematic::Types::BillingProductDetailResponseData }, optional: true, nullable: false
 
+      field :billing_provider, -> { Schematic::Types::BillingProviderType }, optional: true, nullable: false
+
       field :billing_strategy, -> { Schematic::Types::BillingStrategy }, optional: false, nullable: false
 
       field :catalogs, -> { Internal::Types::Array[Schematic::Types::PlanCatalogMembershipResponseData] }, optional: true, nullable: false

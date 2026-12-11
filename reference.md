@@ -4409,6 +4409,14 @@ client.billing.update_billing_settings
 <dl>
 <dd>
 
+**business_details:** `Schematic::Types::BusinessDetailsRequestBody` — Who the invoices Schematic issues come from, printed on each one. They replace the details held, and a field left blank clears it. Left out, they stay as they are. An issued invoice keeps the details it was issued with.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **default_collector:** `Schematic::Types::Collector` 
     
 </dd>
@@ -4426,6 +4434,14 @@ client.billing.update_billing_settings
 <dd>
 
 **invoice_reply_to_email:** `String` — Where a payer's reply to an invoice email goes. Schematic sends no invoice email until it is set. Send null to clear it.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**payment_instructions:** `String` — Free text printed under the total of each invoice Schematic issues, such as bank details. Send null to clear it.
     
 </dd>
 </dl>
@@ -7309,7 +7325,15 @@ client.credits.save_company_credit_overdraft(
 <dl>
 <dd>
 
-**overdraft_limit:** `Float` — The most the company's balance may go below zero, in credits. Caps the plan's default and any limit the company sets itself; it never raises them.
+**overdraft_limit:** `Float` — The most the company's balance may go below zero, in credits. Caps the plan's default and any limit the company sets itself; it never raises them. Omit to leave the admin limit as it is.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**postpaid_enabled:** `Internal::Types::Boolean` — Whether the company is billed in arrears for this credit. False stops usage at a zero balance; charges already accrued still invoice. Turning it off needs the plan's credit grant to allow it; turning it back on is always allowed. Omit to leave it as it is.
     
 </dd>
 </dl>
@@ -10016,6 +10040,14 @@ client.catalogs.update_configuration(catalog_id: "catalog_id")
 <dl>
 <dd>
 
+**billing_provider:** `Schematic::Types::BillingProviderType` — Who bills this catalog's plans in the request environment: stripe or schematic. The catalog then offers only the plans, add-ons and credit bundles that provider bills, and plans that bill nothing. Send null to offer them all.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **custom_credit_amounts:** `Internal::Types::Array[Schematic::Types::CatalogCustomCreditAmount]` — Credit types buyers may purchase in any amount, one entry per credit type, replacing the request environment's rules. An empty list turns the rule off.
     
 </dd>
@@ -10910,6 +10942,14 @@ client.checkout.update_company_billing_details(
 <dd>
 
 **email:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**legal_name:** `String` — The legal entity a Schematic invoice is addressed to, in place of the company name. A blank one clears it. Stripe does not receive it.
     
 </dd>
 </dl>
@@ -15838,6 +15878,178 @@ client.entitlements.list_feature_usage(
 </dl>
 </details>
 
+<details><summary><code>client.entitlements.<a href="/lib/schematic/entitlements/client.rb">list_feature_usage_by_children</a>() -> Schematic::Entitlements::Types::ListFeatureUsageByChildrenResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.entitlements.list_feature_usage_by_children(
+  feature_ids: ["feature_ids"],
+  parent_id: "parent_id",
+  q: "q",
+  limit: 1000000,
+  offset: 1000000
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**feature_ids:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**parent_id:** `String` — The parent company whose children to list usage for (starts with comp_)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**q:** `String` — Search for features by name
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `Integer` — Page limit (default 100)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**offset:** `Integer` — Page offset (default 0)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Schematic::Entitlements::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.entitlements.<a href="/lib/schematic/entitlements/client.rb">count_feature_usage_by_children</a>() -> Schematic::Entitlements::Types::CountFeatureUsageByChildrenResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.entitlements.count_feature_usage_by_children(
+  feature_ids: ["feature_ids"],
+  parent_id: "parent_id",
+  q: "q",
+  limit: 1000000,
+  offset: 1000000
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**feature_ids:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**parent_id:** `String` — The parent company whose children to list usage for (starts with comp_)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**q:** `String` — Search for features by name
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `Integer` — Page limit (default 100)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**offset:** `Integer` — Page offset (default 0)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Schematic::Entitlements::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.entitlements.<a href="/lib/schematic/entitlements/client.rb">list_feature_usage_history</a>() -> Schematic::Entitlements::Types::ListFeatureUsageHistoryResponse</code></summary>
 <dl>
 <dd>
@@ -18471,6 +18683,67 @@ client.plans.list_custom_plan_billings(
 </dl>
 </details>
 
+<details><summary><code>client.plans.<a href="/lib/schematic/plans/client.rb">cancel_scheduled_custom_plan_billing</a>(custom_plan_billing_id:, request) -> Schematic::Plans::Types::CancelScheduledCustomPlanBillingResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.plans.cancel_scheduled_custom_plan_billing(
+  custom_plan_billing_id: "custom_plan_billing_id",
+  request: {
+    key: "value"
+  }
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**custom_plan_billing_id:** `String` — custom_plan_billing_id
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `Internal::Types::Hash[String, Object]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Schematic::Plans::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.plans.<a href="/lib/schematic/plans/client.rb">mark_custom_plan_billing_paid</a>(custom_plan_billing_id:, request) -> Schematic::Plans::Types::MarkCustomPlanBillingPaidResponse</code></summary>
 <dl>
 <dd>
@@ -18674,6 +18947,14 @@ client.plans.create_custom_plan(
 
 <dl>
 <dd>
+
+<dl>
+<dd>
+
+**billing_provider:** `Schematic::Types::BillingProviderType` — Who bills the plan: stripe or schematic. Schematic needs Schematic Billing on, and Stripe needs a Stripe connection that bills. Omit it to bill through the environment's default provider.
+    
+</dd>
+</dl>
 
 <dl>
 <dd>
@@ -20846,6 +21127,14 @@ client.planbundle.update_plan_bundle(
 <dd>
 
 **renewal_policy:** `Schematic::Types::RenewalPolicy` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**term:** `Schematic::Types::PlanVersionTerm` — Which term of a custom plan the edit changes when no plan_version_id names it: current_term, the default, or next_term, which drafts from the staged next term. Refused when the plan's open draft is for the other term.
     
 </dd>
 </dl>
@@ -25959,6 +26248,14 @@ client.plangroups.create_plan_group(
 <dl>
 <dd>
 
+**upgrade_activation:** `Schematic::Types::UpgradeActivation` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **request_options:** `Schematic::Plangroups::RequestOptions` 
     
 </dd>
@@ -26349,6 +26646,14 @@ client.plangroups.update_plan_group(
 <dd>
 
 **trial_payment_method_required:** `Internal::Types::Boolean` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**upgrade_activation:** `Schematic::Types::UpgradeActivation` 
     
 </dd>
 </dl>
@@ -26953,6 +27258,54 @@ client.planmigrations.complete_migration_now(plan_version_migration_id: "plan_ve
 </dl>
 </details>
 
+<details><summary><code>client.planmigrations.<a href="/lib/schematic/planmigrations/client.rb">reopen_next_term</a>(plan_version_migration_id:) -> Schematic::Planmigrations::Types::ReopenNextTermResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.planmigrations.reopen_next_term(plan_version_migration_id: "plan_version_migration_id")
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**plan_version_migration_id:** `String` — plan_version_migration_id
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Schematic::Planmigrations::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.planmigrations.<a href="/lib/schematic/planmigrations/client.rb">retry_migration</a>(plan_version_migration_id:, request) -> Schematic::Planmigrations::Types::RetryMigrationResponse</code></summary>
 <dl>
 <dd>
@@ -26993,6 +27346,54 @@ client.planmigrations.retry_migration(
 <dd>
 
 **error_codes:** `Internal::Types::Array[Schematic::Types::MigrationErrorCode]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Schematic::Planmigrations::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.planmigrations.<a href="/lib/schematic/planmigrations/client.rb">retry_next_term</a>(plan_version_migration_id:) -> Schematic::Planmigrations::Types::RetryNextTermResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.planmigrations.retry_next_term(plan_version_migration_id: "plan_version_migration_id")
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**plan_version_migration_id:** `String` — plan_version_migration_id
     
 </dd>
 </dl>
@@ -27542,6 +27943,14 @@ client.accesstokens.issue_temporary_access_token(
 <dd>
 
 **resource_type:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**scopes:** `Internal::Types::Hash[String, Internal::Types::Hash[String, String]]` — Optional scopes that limit what the token can reach, keyed by scope type. Each value identifies the resource, such as {"catalog": {"id": "catalog_abc"}}. A catalog scope limits the token to reading and checking out from that catalog. Without scopes, the token can use every catalog.
     
 </dd>
 </dl>

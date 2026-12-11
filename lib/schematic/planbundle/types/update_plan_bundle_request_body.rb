@@ -19,6 +19,8 @@ module Schematic
         field :renewal_destination, -> { Schematic::Types::RenewalDestinationRequestBody }, optional: true, nullable: false
 
         field :renewal_policy, -> { Schematic::Types::RenewalPolicy }, optional: true, nullable: false
+
+        field :term, -> { Schematic::Types::PlanVersionTerm }, optional: true, nullable: false
       end
     end
   end

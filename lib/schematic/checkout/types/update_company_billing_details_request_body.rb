@@ -10,6 +10,8 @@ module Schematic
 
         field :email, -> { String }, optional: true, nullable: false
 
+        field :legal_name, -> { String }, optional: true, nullable: false
+
         field :phone, -> { String }, optional: true, nullable: false
 
         field :tax_id, -> { Schematic::Types::TaxIdInput }, optional: true, nullable: false

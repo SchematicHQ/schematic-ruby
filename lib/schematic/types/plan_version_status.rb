@@ -10,6 +10,7 @@ module Schematic
       PUBLISHED = "published"
       DRAFT = "draft"
       ARCHIVED = "archived"
+      SCHEDULED = "scheduled"
     end
   end
 end

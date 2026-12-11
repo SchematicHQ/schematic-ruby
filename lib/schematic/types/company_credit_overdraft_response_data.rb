@@ -9,6 +9,8 @@ module Schematic
 
       field :can_change_limit, -> { Internal::Types::Boolean }, optional: false, nullable: false
 
+      field :can_disable_postpaid, -> { Internal::Types::Boolean }, optional: false, nullable: false
+
       field :company_limit, -> { Float }, optional: true, nullable: false
 
       field :credit_id, -> { String }, optional: false, nullable: false
@@ -23,9 +25,13 @@ module Schematic
 
       field :overdraft_limit, -> { Float }, optional: true, nullable: false
 
+      field :overdraft_limit_when_on, -> { Float }, optional: true, nullable: false
+
       field :plan_default_limit, -> { Float }, optional: true, nullable: false
 
       field :plan_max_limit, -> { Float }, optional: true, nullable: false
+
+      field :postpaid_enabled, -> { Internal::Types::Boolean }, optional: false, nullable: false
 
       field :postpaid_rate_per_unit, -> { Integer }, optional: true, nullable: false
 

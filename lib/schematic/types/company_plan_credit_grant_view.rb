@@ -43,6 +43,8 @@ module Schematic
 
       field :billing_credit_postpaid_rate_per_unit_decimal, -> { String }, optional: true, nullable: false
 
+      field :billing_credit_postpaid_user_controlled, -> { Internal::Types::Boolean }, optional: false, nullable: false
+
       field :billing_mode, -> { Schematic::Types::BillingPlanCreditGrantBillingMode }, optional: false, nullable: false
 
       field :billing_product_price_id, -> { String }, optional: true, nullable: false

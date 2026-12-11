@@ -59,6 +59,8 @@ module Schematic
 
       field :postpaid_rate_per_unit_decimal, -> { String }, optional: true, nullable: false
 
+      field :postpaid_user_controlled, -> { Internal::Types::Boolean }, optional: true, nullable: false
+
       field :price_tiers, -> { Internal::Types::Array[Schematic::Types::CreditGrantPriceTierRequestBody] }, optional: true, nullable: false
 
       field :reset_cadence, -> { Schematic::Types::BillingPlanCreditGrantResetCadence }, optional: false, nullable: false

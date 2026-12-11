@@ -7,6 +7,8 @@ module Schematic
     class CatalogConfigurationResponseData < Internal::Types::Model
       field :add_ons, -> { Internal::Types::Array[Schematic::Types::PlanGroupPlanDetailResponseData] }, optional: false, nullable: false
 
+      field :billing_provider, -> { Schematic::Types::BillingProviderType }, optional: true, nullable: false
+
       field :custom_credit_amounts, -> { Internal::Types::Array[Schematic::Types::CatalogConfigCustomCreditAmountResponseData] }, optional: false, nullable: false
 
       field :custom_plan_cta_text, -> { String }, optional: true, nullable: false

@@ -27,6 +27,8 @@ module Schematic
 
       field :metrics, -> { Internal::Types::Array[Schematic::Types::RulesengineCompanyMetric] }, optional: false, nullable: false
 
+      field :parent_id, -> { String }, optional: true, nullable: false
+
       field :plan_ids, -> { Internal::Types::Array[String] }, optional: false, nullable: false
 
       field :plan_version_ids, -> { Internal::Types::Array[String] }, optional: false, nullable: false

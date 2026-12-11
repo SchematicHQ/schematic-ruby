@@ -5,6 +5,8 @@ require_relative "../../schematic"
 module Schematic
   module Types
     class PlanVersionResponseData < Internal::Types::Model
+      field :base_version_id, -> { String }, optional: true, nullable: false
+
       field :created_at, -> { String }, optional: false, nullable: false
 
       field :description, -> { String }, optional: false, nullable: false
@@ -24,6 +26,8 @@ module Schematic
       field :renewal_destination, -> { Schematic::Types::RenewalDestinationResponseData }, optional: true, nullable: false
 
       field :renewal_policy, -> { Schematic::Types::RenewalPolicy }, optional: false, nullable: false
+
+      field :starts_at, -> { String }, optional: true, nullable: false
 
       field :status, -> { Schematic::Types::PlanVersionStatus }, optional: false, nullable: false
 

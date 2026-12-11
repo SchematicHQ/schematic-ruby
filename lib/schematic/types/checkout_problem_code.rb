@@ -41,6 +41,7 @@ module Schematic
       OPT_IN_REQUIRED = "opt_in_required"
       PAY_IN_ADVANCE_PRICE_INVALID = "pay_in_advance_price_invalid"
       PAY_IN_ADVANCE_REQUIRED = "pay_in_advance_required"
+      PAYMENT_DECLINED = "payment_declined"
       PAYMENT_METHOD_REQUIRED = "payment_method_required"
       PLAN_NOT_TRIALABLE = "plan_not_trialable"
       PLAN_UNAVAILABLE = "plan_unavailable"

@@ -7,7 +7,7 @@ module Schematic
     module RulesEngineSchemaVersion
       extend Schematic::Internal::Types::Enum
 
-      VF_4_A_06160 = "vf4a06160"
+      V_12_FE_7_A_48 = "v12fe7a48"
       PLACEHOLDER_FOR_FERN_COMPATIBILITY = "placeholder-for-fern-compatibility"
     end
   end
