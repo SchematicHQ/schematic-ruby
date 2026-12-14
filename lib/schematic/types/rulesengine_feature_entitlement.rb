@@ -15,6 +15,8 @@ module Schematic
 
       field :credit_reserved, -> { Float }, optional: true, nullable: false
 
+      field :credit_reset_at, -> { String }, optional: true, nullable: false
+
       field :credit_settled, -> { Float }, optional: true, nullable: false
 
       field :credit_total, -> { Float }, optional: true, nullable: false
