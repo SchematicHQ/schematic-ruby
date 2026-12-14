@@ -25,6 +25,8 @@ module Schematic
 
       field :credit_remaining, -> { Float }, optional: true, nullable: false
 
+      field :credit_reset_at, -> { String }, optional: true, nullable: false
+
       field :credit_total, -> { Float }, optional: true, nullable: false
 
       field :credit_type_icon, -> { String }, optional: true, nullable: false

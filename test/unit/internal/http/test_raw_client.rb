@@ -28,6 +28,19 @@ describe Schematic::Internal::Http::RawClient do
     response
   end
 
+  it "omits nil query parameters instead of sending a bare key" do
+    client = Schematic::Internal::Http::RawClient.new(base_url: "https://fixture.invalid")
+    build = ->(query) do
+      request = Schematic::Internal::JSON::Request.new(base_url: nil, path: "items", method: "GET", query: query)
+      client.__send__(:build_url, request).to_s
+    end
+
+    assert_equal "https://fixture.invalid/items", build.call({ "pageToken" => nil })
+    assert_equal "https://fixture.invalid/items?pageSize=2", build.call({ "pageToken" => nil, "pageSize" => 2 })
+    assert_equal "https://fixture.invalid/items?pageToken=", build.call({ "pageToken" => "" })
+    assert_equal "https://fixture.invalid/items?active=false", build.call({ "active" => false })
+  end
+
   describe "#should_retry?" do
     let(:client) do
       Schematic::Internal::Http::RawClient.new(base_url: "https://example.com", max_retries: 3)

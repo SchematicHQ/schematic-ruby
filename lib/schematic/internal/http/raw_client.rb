@@ -176,7 +176,8 @@ module Schematic
         # @param request [Schematic::Internal::Http::BaseRequest] The HTTP request.
         # @return [URI::Generic] The URL.
         def build_url(request)
-          encoded_query = request.encode_query
+          # A nil value means the parameter is omitted (e.g. the cursor of a first page), not sent as a bare key.
+          encoded_query = request.encode_query&.compact
 
           # If the path is already an absolute URL, use it directly
           if request.path.start_with?("http://", "https://")
