@@ -12,11 +12,25 @@ module Schematic
     REPLICATOR_HEALTH_URL = "http://localhost:8090/ready"
     REPLICATOR_HEALTH_INTERVAL = 30      # seconds
 
+    # The server resolves company keys by id, with no key lookup, only when
+    # they are exactly {"id" => "comp_..."}.
+    COMPANY_ID_KEY = "id"
+    COMPANY_ID_PREFIX = "comp_"
+
     # Raised when DataStream cannot definitively evaluate a flag, signaling the
     # caller should fall back to the API path.
     class EvaluationError < StandardError; end
 
     class Client
+      def self.company_id_from_keys(keys)
+        return nil unless keys.is_a?(Hash) && keys.size == 1
+
+        key, value = keys.first
+        return nil unless key.to_s == COMPANY_ID_KEY && value.is_a?(String) && value.start_with?(COMPANY_ID_PREFIX)
+
+        value
+      end
+
       def initialize(
         api_key:,
         base_url:,
@@ -83,7 +97,8 @@ module Schematic
           lookup_cache: company_lookup,
           key_prefix: "company",
           get_id: ->(c) { c[:id] || c["id"] },
-          get_keys: ->(c) { c[:keys] || c["keys"] || {} }
+          get_keys: ->(c) { c[:keys] || c["keys"] || {} },
+          id_from_keys: ->(keys) { Client.company_id_from_keys(keys) }
         )
 
         @user_cache = ResourceCache.new(
@@ -97,10 +112,12 @@ module Schematic
         @flag_cache = flag_primary
 
         # Pending requests for deduplication
-        @pending_companies = {} # cache_key => [ConditionVariable, ...]
+        @pending_companies = {} # cache_key => [Waiter, ...]
         @pending_users = {}
         @pending_flags = nil
+        @parent_requests = {} # parent company id => true while a subscription is in flight
         @pending_mutex = Mutex.new
+        @resource_timeout = RESOURCE_TIMEOUT
 
         @ws_client = nil
         @health_thread = nil
@@ -189,9 +206,11 @@ module Schematic
         company_keys = eval_ctx[:company] || eval_ctx["company"]
         user_keys = eval_ctx[:user] || eval_ctx["user"]
 
+        parent = nil
         if company_keys&.any?
-          company = get_company(company_keys)
+          company = get_company_without_parent(company_keys)
           @logger.debug("Company #{company ? "found in cache" : "not found in cache"} for keys: #{company_keys}")
+          parent = parent_for_evaluation(company)
         end
 
         if user_keys&.any?
@@ -200,7 +219,11 @@ module Schematic
         end
 
         @logger.debug("Evaluating flag with rules engine: flag=#{flag_key}, company=#{company&.dig(:id)}, user=#{user&.dig(:id)}")
-        result = @rules_engine.check_flag_with_options(flag, company, user, options)
+        result = if parent
+                   @rules_engine.check_flag_with_options(flag, company, user, options, parent: parent)
+                 else
+                   @rules_engine.check_flag_with_options(flag, company, user, options)
+                 end
         @logger.debug("Rules engine evaluation result: value=#{result[:value]}, reason=#{result[:reason]}")
         result[:flag_key] = flag_key
         result
@@ -273,7 +296,17 @@ module Schematic
         @flag_cache.get(flag_cache_key(flag_key))
       end
 
+      # A child company comes back with its parent's credits pooled in. Raises
+      # EvaluationError when the parent cannot be fetched.
       def get_company(keys)
+        company = get_company_without_parent(keys)
+        parent = parent_for_evaluation(company)
+        parent ? merge_parent(company, parent) : company
+      end
+
+      # Never waits on or fails with a child's parent; the child keeps its own
+      # credit figures.
+      def get_company_without_parent(keys)
         cached = @company_cache.get_by_keys(keys)
         return cached if cached
 
@@ -300,17 +333,24 @@ module Schematic
         end
       end
 
+      # One caller waiting on a request for keys. failed is set by an error
+      # reply that names its keys, or by one that names none.
+      Waiter = Struct.new(:cv, :failed, :keys)
+
+      # Waits until the entity is cached, an error reply fails the request, or
+      # the resource timeout passes. Waiters wake for messages about other
+      # entities too (a partial carries no keys), so a wake alone means nothing.
       def request_entity(entity_type, keys, pending_map, &after_receive)
         cache_key = "#{entity_type}:#{keys.sort.map { |k, v| "#{k}=#{v}" }.join(";")}"
 
-        cv = ConditionVariable.new
+        waiter = Waiter.new(ConditionVariable.new, false, keys)
         first_request = false
 
         @pending_mutex.synchronize do
           if pending_map[cache_key]
-            pending_map[cache_key] << cv
+            pending_map[cache_key] << waiter
           else
-            pending_map[cache_key] = [cv]
+            pending_map[cache_key] = [waiter]
             first_request = true
           end
         end
@@ -321,11 +361,18 @@ module Schematic
           })
         end
 
-        # Wait for response with timeout
+        deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + @resource_timeout
         result = nil
         @pending_mutex.synchronize do
-          cv.wait(@pending_mutex, RESOURCE_TIMEOUT)
-          result = after_receive&.call(nil)
+          loop do
+            result = after_receive&.call(nil)
+            break if result || waiter.failed
+
+            remaining = deadline - Process.clock_gettime(Process::CLOCK_MONOTONIC)
+            break if remaining <= 0
+
+            waiter.cv.wait(@pending_mutex, remaining)
+          end
         end
 
         result
@@ -333,7 +380,7 @@ module Schematic
         @pending_mutex.synchronize do
           waiters = pending_map[cache_key]
           if waiters
-            waiters.delete(cv)
+            waiters.delete(waiter)
             pending_map.delete(cache_key) if waiters.empty?
           end
         end
@@ -355,6 +402,11 @@ module Schematic
 
         @logger.debug("Processing DataStream message: EntityType=#{entity_type}, MessageType=#{message_type}")
 
+        if message_type == MESSAGE_TYPE_ERROR || message[:error] || message["error"]
+          handle_error_message(message)
+          return
+        end
+
         case entity_type
         when ENTITY_TYPE_FLAGS
           handle_flags_message(data, message_type)
@@ -365,11 +417,7 @@ module Schematic
         when ENTITY_TYPE_USER, ENTITY_TYPE_USERS
           handle_user_message(data, message_type, entity_id)
         else
-          if message[:error] || message["error"]
-            handle_error_message(message)
-          else
-            @logger.warn("Unknown DataStream entity type: #{entity_type}")
-          end
+          @logger.warn("Unknown DataStream entity type: #{entity_type}")
         end
       rescue StandardError => e
         @logger.error("Error handling DataStream message: #{e.message}")
@@ -415,6 +463,7 @@ module Schematic
       end
 
       def handle_company_message(data, message_type, entity_id = nil)
+        cached = nil
         case message_type
         when MESSAGE_TYPE_DELETE
           delete_id = data[:id] || data["id"] if data.is_a?(Hash)
@@ -425,8 +474,8 @@ module Schematic
           if entity_id
             existing = @company_cache.get_by_id(entity_id)
             if existing
-              merged = Merge.partial_company(existing, data)
-              @company_cache.cache_entity(merged, ttl: @cache_ttl)
+              cached = Merge.partial_company(existing, data)
+              @company_cache.cache_entity(cached, ttl: @cache_ttl)
             else
               @logger.warn("Cache miss for partial company '#{entity_id}', skipping")
             end
@@ -435,12 +484,85 @@ module Schematic
           end
         when MESSAGE_TYPE_FULL
           full_id = data[:id] || data["id"] if data.is_a?(Hash)
-          @company_cache.cache_entity(data, ttl: @cache_ttl) if full_id
+          if full_id
+            @company_cache.cache_entity(data, ttl: @cache_ttl)
+            cached = data
+          end
         end
 
         notify_pending(:company, data)
+        subscribe_to_parent(cached)
       rescue StandardError => e
         @logger.error("Failed to process company message: #{e.message}")
+      end
+
+      # Runs on the message thread, which is the one that would deliver the
+      # parent, so the fetch goes to its own thread instead of waiting here.
+      def subscribe_to_parent(company)
+        return if @replicator_mode
+
+        parent_id = parent_id_of(company)
+        return unless parent_id
+
+        keys = company_id_keys(parent_id)
+        return if @company_cache.get_by_keys(keys)
+
+        @pending_mutex.synchronize do
+          return if @parent_requests[parent_id]
+
+          @parent_requests[parent_id] = true
+        end
+
+        Thread.new do
+          @logger.debug("Parent company '#{parent_id}' was not received") unless get_company_without_parent(keys)
+        rescue StandardError => e
+          @logger.debug("Failed to subscribe to parent company '#{parent_id}': #{e.message}")
+        ensure
+          @pending_mutex.synchronize { @parent_requests.delete(parent_id) }
+        end
+      end
+
+      # The parent to pool into a company before evaluating it, or nil when it
+      # names none. In replicator mode the replicator fills the cache, so a
+      # parent it has not cached leaves the child with its own credits.
+      def parent_for_evaluation(company)
+        parent_id = parent_id_of(company)
+        return nil unless parent_id
+
+        raise EvaluationError, "rules engine cannot pool parent company #{parent_id}" unless @rules_engine&.merge_parent_supported?
+
+        parent = get_company_without_parent(company_id_keys(parent_id))
+        if parent.nil? && @replicator_mode
+          @logger.debug(
+            "Parent company '#{parent_id}' is not cached; evaluating company '#{entity_id_of(company)}' with its own credits"
+          )
+          return nil
+        end
+        raise EvaluationError, "parent company #{parent_id} could not be fetched" if parent.nil?
+        raise EvaluationError, "parent company #{parent_id} not found" unless entity_id_of(parent) == parent_id
+
+        parent
+      end
+
+      def merge_parent(company, parent)
+        @rules_engine.merge_parent(company, parent)
+      rescue StandardError => e
+        raise EvaluationError, "failed to pool parent company #{entity_id_of(parent)}: #{e.message}"
+      end
+
+      def parent_id_of(company)
+        return nil unless company.is_a?(Hash)
+
+        parent_id = company[:parent_id] || company["parent_id"]
+        parent_id.is_a?(String) && !parent_id.empty? ? parent_id : nil
+      end
+
+      def entity_id_of(entity)
+        entity[:id] || entity["id"]
+      end
+
+      def company_id_keys(id)
+        { COMPANY_ID_KEY => id }
       end
 
       def handle_user_message(data, message_type, entity_id = nil)
@@ -472,40 +594,62 @@ module Schematic
         @logger.error("Failed to process user message: #{e.message}")
       end
 
+      # The server puts the error, its entity type and the requested keys in
+      # data; older messages carry them at the top level.
       def handle_error_message(message)
-        error = message[:error] || message["error"]
-        @logger.error("DataStream error: #{error}")
+        data = message[:data] || message["data"]
+        data = {} unless data.is_a?(Hash)
+        field = ->(name) { data[name] || data[name.to_s] || message[name] || message[name.to_s] }
 
-        entity_type = message[:entity_type] || message["entity_type"]
-        case entity_type
+        @logger.error("DataStream error: #{field.call(:error)}")
+
+        keys = field.call(:keys)
+        keys = nil unless keys.is_a?(Hash) && !keys.empty?
+        case field.call(:entity_type)
         when ENTITY_TYPE_COMPANY, ENTITY_TYPE_COMPANIES
-          notify_pending(:company, nil)
+          fail_pending(@pending_companies, keys)
         when ENTITY_TYPE_USER, ENTITY_TYPE_USERS
-          notify_pending(:user, nil)
+          fail_pending(@pending_users, keys)
         end
       end
 
+      # Fails the waiters whose request shares a key with the error's keys, or
+      # every waiter of the type when the error names no keys.
+      def fail_pending(pending_map, keys)
+        error_pairs = keys && normalized_key_pairs(keys)
+        @pending_mutex.synchronize do
+          pending_map.each_value do |waiters|
+            waiters.each do |waiter|
+              next if error_pairs && !normalized_key_pairs(waiter.keys).intersect?(error_pairs)
+
+              waiter.failed = true
+              waiter.cv.broadcast
+            end
+          end
+        end
+      end
+
+      # The server trims and lowercases key names before it echoes them in an
+      # error, and the cache matches values without case, so both sides compare
+      # that way.
+      def normalized_key_pairs(keys)
+        keys.map { |k, v| [k.to_s.strip.downcase, v.to_s.downcase] }
+      end
+
+      # Wakes waiters so they look in the cache again. A waiter that finds
+      # nothing keeps waiting.
       def notify_pending(type, data)
         pending_map = type == :company ? @pending_companies : @pending_users
         @pending_mutex.synchronize do
-          if data
-            # Try to wake only the waiters matching this entity's keys
-            id = data[:id] || data["id"]
-            entity_keys = data[:keys] || data["keys"] || {}
-            matching_cache_keys = pending_map.keys.select do |ck|
-              ck.include?(id.to_s) || entity_keys.any? { |k, v| ck.include?("#{k}=#{v}") }
-            end
-            if matching_cache_keys.any?
-              matching_cache_keys.each do |ck|
-                pending_map[ck]&.each(&:broadcast)
-              end
-            else
-              # Can't determine match — wake all
-              pending_map.each_value { |waiters| waiters.each(&:broadcast) }
-            end
-          else
-            # Error or nil data — wake all waiters of this type
-            pending_map.each_value { |waiters| waiters.each(&:broadcast) }
+          id = data[:id] || data["id"] if data.is_a?(Hash)
+          entity_keys = (data[:keys] || data["keys"] if data.is_a?(Hash)) || {}
+          matching_cache_keys = pending_map.keys.select do |ck|
+            (id && ck.include?(id.to_s)) || entity_keys.any? { |k, v| ck.include?("#{k}=#{v}") }
+          end
+          # Can't tell which request this answers: wake all
+          matching_cache_keys = pending_map.keys if matching_cache_keys.empty?
+          matching_cache_keys.each do |ck|
+            pending_map[ck]&.each { |waiter| waiter.cv.broadcast }
           end
         end
       end
@@ -566,14 +710,24 @@ module Schematic
 
       # The cached company for these keys, without the fetch get_company falls
       # back to. prewarm polls this to resolve a company id from secondary keys.
+      # A child comes back with its parent's credits pooled in only when the
+      # parent is cached too, and with its own otherwise.
       def get_cached_company(keys)
-        @company_cache.get_by_keys(keys)
+        company = @company_cache.get_by_keys(keys)
+        parent_id = parent_id_of(company)
+        return company unless parent_id && @rules_engine&.merge_parent_supported?
+
+        parent = @company_cache.get_by_id(parent_id)
+        parent ? @rules_engine.merge_parent(company, parent) : company
+      rescue StandardError => e
+        @logger.debug("Failed to pool parent company '#{parent_id}': #{e.message}")
+        company
       end
 
       # Cache-first flag and entity lookups, declared public after their
       # definitions. The credit-lease check path resolves the flag, the company,
       # and the user itself before evaluating, so it needs all three.
-      public :get_flag, :get_company, :get_user, :get_cached_company
+      public :get_flag, :get_company, :get_company_without_parent, :get_user, :get_cached_company
 
       def parse_health_body(raw)
         body = JSON.parse(raw.to_s, symbolize_names: true)

@@ -1805,7 +1805,7 @@ class CreditLeaseClientWiringTest < Minitest::Test
     client = build_client(credit_leases: { mode: :client, prewarm_resolve_timeout_ms: 0 })
     datastream = Object.new
     def datastream.get_cached_company(_company) = { "id" => "co_1" }
-    def datastream.get_company(_company) = raise("prewarm must not fetch at a zero timeout")
+    def datastream.get_company_without_parent(_company) = raise("prewarm must not fetch at a zero timeout")
     def datastream.close = nil
     client.instance_variable_set(:@datastream_client, datastream)
 
@@ -1818,7 +1818,7 @@ class CreditLeaseClientWiringTest < Minitest::Test
     client = build_client(credit_leases: { mode: :client, prewarm_resolve_timeout_ms: 0 })
     datastream = Object.new
     def datastream.get_cached_company(_company) = nil
-    def datastream.get_company(_company) = raise("prewarm must not fetch at a zero timeout")
+    def datastream.get_company_without_parent(_company) = raise("prewarm must not fetch at a zero timeout")
     def datastream.close = nil
     client.instance_variable_set(:@datastream_client, datastream)
 
@@ -2030,7 +2030,7 @@ class CreditLeaseClientWiringTest < Minitest::Test
     datastream = Object.new
     def datastream.connected? = false
     def datastream.get_cached_company(_company) = nil
-    def datastream.get_company(_company) = raise("a disconnected datastream must not be fetched from")
+    def datastream.get_company_without_parent(_company) = raise("a disconnected datastream must not be fetched from")
     def datastream.close = nil
     client.instance_variable_set(:@datastream_client, datastream)
 
@@ -2052,7 +2052,7 @@ class CreditLeaseClientWiringTest < Minitest::Test
     def datastream.connected? = true
     def datastream.get_cached_company(_company) = nil
 
-    def datastream.get_company(_company)
+    def datastream.get_company_without_parent(_company)
       sleep 30
       nil
     end

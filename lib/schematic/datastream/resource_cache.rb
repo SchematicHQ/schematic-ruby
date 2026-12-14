@@ -3,13 +3,15 @@
 module Schematic
   module DataStream
     class ResourceCache
-      def initialize(primary_cache:, lookup_cache:, key_prefix:, get_id:, get_keys:, cache_version: nil)
+      def initialize(primary_cache:, lookup_cache:, key_prefix:, get_id:, get_keys:, cache_version: nil,
+                     id_from_keys: nil)
         @primary_cache = primary_cache
         @lookup_cache = lookup_cache
         @key_prefix = key_prefix
         @get_id = get_id
         @get_keys = get_keys
         @cache_version = cache_version || ""
+        @id_from_keys = id_from_keys
       end
 
       attr_writer :cache_version
@@ -38,6 +40,9 @@ module Schematic
 
       def get_by_keys(keys)
         return nil unless keys&.any?
+
+        id = @id_from_keys&.call(keys)
+        return get_by_id(id) if id
 
         keys.each do |k, v|
           lookup_key = build_lookup_key(k, v)

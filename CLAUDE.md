@@ -41,5 +41,6 @@ All custom files MUST be listed in `.fernignore` to survive Fern regeneration.
 - Runtime: `wasmtime` gem (required dependency)
 - Version pin: `WASM_VERSION` file at repo root
 - Download: `./scripts/download-wasm.sh` fetches from internal WASM binary registry
-- C ABI exports: `alloc`, `dealloc`, `checkFlagCombined`, `getResultJson`, `getResultJsonLength`, `get_version_key_wasm`
-- Input: JSON envelope `{"flag": {...}, "company": {...}, "user": {...}}`
+- C ABI exports: `alloc`, `dealloc`, `checkFlagCombined`, `mergeParentCombined`, `getResultJson`, `getResultJsonLength`, `get_version_key_wasm`
+- Input: JSON envelope `{"flag": {...}, "company": {...}, "user": {...}, "parent": {...}}`; `parent` is the cached parent of a company with `parent_id`, which the engine pools into the company before evaluating
+- `mergeParentCombined` takes `{"company": {...}, "parent": {...}}` and returns the pooled company
