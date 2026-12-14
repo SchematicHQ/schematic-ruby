@@ -112,7 +112,7 @@ module Schematic
         @flag_cache = flag_primary
 
         # Pending requests for deduplication
-        @pending_companies = {} # cache_key => [ConditionVariable, ...]
+        @pending_companies = {} # cache_key => [Waiter, ...]
         @pending_users = {}
         @pending_flags = nil
         @parent_requests = {} # parent company id => true while a subscription is in flight
@@ -333,17 +333,24 @@ module Schematic
         end
       end
 
+      # One caller waiting on a request. failed is set by an error reply that
+      # names its keys, or by one that names none.
+      Waiter = Struct.new(:cv, :failed)
+
+      # Waits until the entity is cached, an error reply fails the request, or
+      # the resource timeout passes. Waiters wake for messages about other
+      # entities too (a partial carries no keys), so a wake alone means nothing.
       def request_entity(entity_type, keys, pending_map, &after_receive)
         cache_key = "#{entity_type}:#{keys.sort.map { |k, v| "#{k}=#{v}" }.join(";")}"
 
-        cv = ConditionVariable.new
+        waiter = Waiter.new(ConditionVariable.new, false)
         first_request = false
 
         @pending_mutex.synchronize do
           if pending_map[cache_key]
-            pending_map[cache_key] << cv
+            pending_map[cache_key] << waiter
           else
-            pending_map[cache_key] = [cv]
+            pending_map[cache_key] = [waiter]
             first_request = true
           end
         end
@@ -354,11 +361,18 @@ module Schematic
           })
         end
 
-        # Wait for response with timeout
+        deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + @resource_timeout
         result = nil
         @pending_mutex.synchronize do
-          cv.wait(@pending_mutex, @resource_timeout)
-          result = after_receive&.call(nil)
+          loop do
+            result = after_receive&.call(nil)
+            break if result || waiter.failed
+
+            remaining = deadline - Process.clock_gettime(Process::CLOCK_MONOTONIC)
+            break if remaining <= 0
+
+            waiter.cv.wait(@pending_mutex, remaining)
+          end
         end
 
         result
@@ -366,7 +380,7 @@ module Schematic
         @pending_mutex.synchronize do
           waiters = pending_map[cache_key]
           if waiters
-            waiters.delete(cv)
+            waiters.delete(waiter)
             pending_map.delete(cache_key) if waiters.empty?
           end
         end
@@ -388,6 +402,11 @@ module Schematic
 
         @logger.debug("Processing DataStream message: EntityType=#{entity_type}, MessageType=#{message_type}")
 
+        if message_type == MESSAGE_TYPE_ERROR || message[:error] || message["error"]
+          handle_error_message(message)
+          return
+        end
+
         case entity_type
         when ENTITY_TYPE_FLAGS
           handle_flags_message(data, message_type)
@@ -398,11 +417,7 @@ module Schematic
         when ENTITY_TYPE_USER, ENTITY_TYPE_USERS
           handle_user_message(data, message_type, entity_id)
         else
-          if message[:error] || message["error"]
-            handle_error_message(message)
-          else
-            @logger.warn("Unknown DataStream entity type: #{entity_type}")
-          end
+          @logger.warn("Unknown DataStream entity type: #{entity_type}")
         end
       rescue StandardError => e
         @logger.error("Error handling DataStream message: #{e.message}")
@@ -579,40 +594,59 @@ module Schematic
         @logger.error("Failed to process user message: #{e.message}")
       end
 
+      # The server puts the error, its entity type and the requested keys in
+      # data; older messages carry them at the top level.
       def handle_error_message(message)
-        error = message[:error] || message["error"]
-        @logger.error("DataStream error: #{error}")
+        data = message[:data] || message["data"]
+        data = {} unless data.is_a?(Hash)
+        field = ->(name) { data[name] || data[name.to_s] || message[name] || message[name.to_s] }
 
-        entity_type = message[:entity_type] || message["entity_type"]
-        case entity_type
+        @logger.error("DataStream error: #{field.call(:error)}")
+
+        keys = field.call(:keys)
+        keys = nil unless keys.is_a?(Hash) && !keys.empty?
+        case field.call(:entity_type)
         when ENTITY_TYPE_COMPANY, ENTITY_TYPE_COMPANIES
-          notify_pending(:company, nil)
+          fail_pending(@pending_companies, keys)
         when ENTITY_TYPE_USER, ENTITY_TYPE_USERS
-          notify_pending(:user, nil)
+          fail_pending(@pending_users, keys)
         end
       end
 
+      # Fails the waiters whose request shares a key with the error's keys, or
+      # every waiter of the type when the error names no keys.
+      def fail_pending(pending_map, keys)
+        @pending_mutex.synchronize do
+          pending_map.each do |cache_key, waiters|
+            next if keys && !cache_key_matches?(cache_key, keys)
+
+            waiters.each do |waiter|
+              waiter.failed = true
+              waiter.cv.broadcast
+            end
+          end
+        end
+      end
+
+      def cache_key_matches?(cache_key, keys)
+        pairs = cache_key.split(":", 2).last.split(";")
+        keys.any? { |k, v| pairs.include?("#{k}=#{v}") }
+      end
+
+      # Wakes waiters so they look in the cache again. A waiter that finds
+      # nothing keeps waiting.
       def notify_pending(type, data)
         pending_map = type == :company ? @pending_companies : @pending_users
         @pending_mutex.synchronize do
-          if data
-            # Try to wake only the waiters matching this entity's keys
-            id = data[:id] || data["id"]
-            entity_keys = data[:keys] || data["keys"] || {}
-            matching_cache_keys = pending_map.keys.select do |ck|
-              ck.include?(id.to_s) || entity_keys.any? { |k, v| ck.include?("#{k}=#{v}") }
-            end
-            if matching_cache_keys.any?
-              matching_cache_keys.each do |ck|
-                pending_map[ck]&.each(&:broadcast)
-              end
-            else
-              # Can't determine match — wake all
-              pending_map.each_value { |waiters| waiters.each(&:broadcast) }
-            end
-          else
-            # Error or nil data — wake all waiters of this type
-            pending_map.each_value { |waiters| waiters.each(&:broadcast) }
+          id = data[:id] || data["id"] if data.is_a?(Hash)
+          entity_keys = (data[:keys] || data["keys"] if data.is_a?(Hash)) || {}
+          matching_cache_keys = pending_map.keys.select do |ck|
+            (id && ck.include?(id.to_s)) || entity_keys.any? { |k, v| ck.include?("#{k}=#{v}") }
+          end
+          # Can't tell which request this answers: wake all
+          matching_cache_keys = pending_map.keys if matching_cache_keys.empty?
+          matching_cache_keys.each do |ck|
+            pending_map[ck]&.each { |waiter| waiter.cv.broadcast }
           end
         end
       end

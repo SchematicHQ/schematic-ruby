@@ -163,6 +163,23 @@ module ParentCompanyHelpers
     { entity_type: Schematic::DataStream::ENTITY_TYPE_COMPANY, error: "company not found" }
   end
 
+  # The shape the server sends: the error and the keys it answers sit in data.
+  def keyed_company_error(keys)
+    { message_type: Schematic::DataStream::MESSAGE_TYPE_ERROR,
+      data: { error: "company not found", entity_type: Schematic::DataStream::ENTITY_TYPE_COMPANY, keys: keys } }
+  end
+
+  # Starts a pooled lookup of the child while the parent request is still
+  # unanswered, so the test can deliver messages to it.
+  def pooled_lookup_awaiting_parent(client)
+    deliver(client, full_company(child(2)))
+    await_request(PARENT_KEYS)
+    lookup = Thread.new { client.get_company(CHILD_KEYS) }
+    lookup.report_on_exception = false
+    sleep 0.1
+    lookup
+  end
+
   def streaming_client(engine, resource_timeout: 1, &responder)
     @logger = RecordingLogger.new
     client = Schematic::DataStream::Client.new(
@@ -345,6 +362,39 @@ class ParentCompanySubscriptionTest < Minitest::Test
     assert_raises(Schematic::DataStream::EvaluationError) { check(client) }
 
     assert_operator Process.clock_gettime(Process::CLOCK_MONOTONIC) - started, :<, 2
+  end
+
+  def test_a_partial_for_another_company_does_not_end_the_parent_wait
+    client = streaming_client(RecordingEngine.new, resource_timeout: 2)
+    lookup = pooled_lookup_awaiting_parent(client)
+
+    deliver(client, partial_company("comp_other", { "credit_balances" => { CREDIT_ID => 1 } }))
+    sleep 0.1
+    deliver(client, full_company(parent(100)))
+
+    assert_equal PARENT_ID, lookup.value[:pooled_from]
+  end
+
+  def test_an_error_for_another_company_does_not_end_the_parent_wait
+    client = streaming_client(RecordingEngine.new, resource_timeout: 2)
+    lookup = pooled_lookup_awaiting_parent(client)
+
+    deliver(client, keyed_company_error({ "company_id" => "other" }))
+    sleep 0.1
+    deliver(client, full_company(parent(100)))
+
+    assert_equal PARENT_ID, lookup.value[:pooled_from]
+  end
+
+  def test_an_error_naming_the_parent_ends_the_wait
+    client = streaming_client(RecordingEngine.new, resource_timeout: 5)
+    lookup = pooled_lookup_awaiting_parent(client)
+
+    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    deliver(client, keyed_company_error(PARENT_KEYS))
+
+    assert_raises(Schematic::DataStream::EvaluationError) { lookup.value }
+    assert_operator Process.clock_gettime(Process::CLOCK_MONOTONIC) - started, :<, 1
   end
 
   def test_a_check_fails_while_disconnected_without_a_cached_parent
