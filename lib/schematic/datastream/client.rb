@@ -333,9 +333,9 @@ module Schematic
         end
       end
 
-      # One caller waiting on a request. failed is set by an error reply that
-      # names its keys, or by one that names none.
-      Waiter = Struct.new(:cv, :failed)
+      # One caller waiting on a request for keys. failed is set by an error
+      # reply that names its keys, or by one that names none.
+      Waiter = Struct.new(:cv, :failed, :keys)
 
       # Waits until the entity is cached, an error reply fails the request, or
       # the resource timeout passes. Waiters wake for messages about other
@@ -343,7 +343,7 @@ module Schematic
       def request_entity(entity_type, keys, pending_map, &after_receive)
         cache_key = "#{entity_type}:#{keys.sort.map { |k, v| "#{k}=#{v}" }.join(";")}"
 
-        waiter = Waiter.new(ConditionVariable.new, false)
+        waiter = Waiter.new(ConditionVariable.new, false, keys)
         first_request = false
 
         @pending_mutex.synchronize do
@@ -616,11 +616,12 @@ module Schematic
       # Fails the waiters whose request shares a key with the error's keys, or
       # every waiter of the type when the error names no keys.
       def fail_pending(pending_map, keys)
+        error_pairs = keys && normalized_key_pairs(keys)
         @pending_mutex.synchronize do
-          pending_map.each do |cache_key, waiters|
-            next if keys && !cache_key_matches?(cache_key, keys)
-
+          pending_map.each_value do |waiters|
             waiters.each do |waiter|
+              next if error_pairs && !normalized_key_pairs(waiter.keys).intersect?(error_pairs)
+
               waiter.failed = true
               waiter.cv.broadcast
             end
@@ -628,9 +629,11 @@ module Schematic
         end
       end
 
-      def cache_key_matches?(cache_key, keys)
-        pairs = cache_key.split(":", 2).last.split(";")
-        keys.any? { |k, v| pairs.include?("#{k}=#{v}") }
+      # The server trims and lowercases key names before it echoes them in an
+      # error, and the cache matches values without case, so both sides compare
+      # that way.
+      def normalized_key_pairs(keys)
+        keys.map { |k, v| [k.to_s.strip.downcase, v.to_s.downcase] }
       end
 
       # Wakes waiters so they look in the cache again. A waiter that finds

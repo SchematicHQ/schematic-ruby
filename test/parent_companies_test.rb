@@ -397,6 +397,18 @@ class ParentCompanySubscriptionTest < Minitest::Test
     assert_operator Process.clock_gettime(Process::CLOCK_MONOTONIC) - started, :<, 1
   end
 
+  # The server trims and lowercases key names before it echoes them.
+  def test_an_error_echoing_normalized_key_names_ends_the_wait
+    client = streaming_client(RecordingEngine.new, resource_timeout: 5) do |_keys|
+      keyed_company_error({ "account_id" => "Acct-1" })
+    end
+
+    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+
+    assert_nil client.get_company({ " Account_ID " => "Acct-1" })
+    assert_operator Process.clock_gettime(Process::CLOCK_MONOTONIC) - started, :<, 1
+  end
+
   def test_a_check_fails_while_disconnected_without_a_cached_parent
     client = streaming_client(RecordingEngine.new)
     deliver(client, full_company(child(2)))
