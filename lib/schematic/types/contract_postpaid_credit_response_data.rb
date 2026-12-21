@@ -7,7 +7,11 @@ module Schematic
     class ContractPostpaidCreditResponseData < Internal::Types::Model
       field :counts_toward_limit, -> { Internal::Types::Boolean }, optional: false, nullable: false
 
+      field :credit_deleted, -> { Internal::Types::Boolean }, optional: false, nullable: false
+
       field :credit_id, -> { String }, optional: false, nullable: false
+
+      field :credit_name, -> { String }, optional: false, nullable: false
 
       field :currency, -> { Schematic::Types::Currency }, optional: true, nullable: false
 
@@ -18,6 +22,8 @@ module Schematic
       field :owed, -> { Integer }, optional: true, nullable: false
 
       field :rate_per_unit, -> { String }, optional: true, nullable: false
+
+      field :zuora, -> { Schematic::Types::ContractPostpaidZuoraResponseData }, optional: true, nullable: false
     end
   end
 end

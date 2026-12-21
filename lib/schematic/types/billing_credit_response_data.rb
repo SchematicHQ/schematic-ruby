@@ -37,6 +37,8 @@ module Schematic
 
       field :singular_name, -> { String }, optional: true, nullable: false
 
+      field :unpriced, -> { Internal::Types::Boolean }, optional: false, nullable: false
+
       field :updated_at, -> { String }, optional: false, nullable: false
     end
   end

@@ -9,6 +9,8 @@ module Schematic
 
       field :base_url, -> { String }, optional: true, nullable: false
 
+      field :callout_setup_error, -> { Schematic::Types::ZuoraIntegrationConfigCalloutSetupError }, optional: true, nullable: false
+
       field :callout_signing_secret_masked, -> { String }, optional: true, nullable: false
 
       field :callout_signing_secret_set_at, -> { String }, optional: true, nullable: false

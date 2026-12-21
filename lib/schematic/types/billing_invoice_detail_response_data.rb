@@ -11,6 +11,8 @@ module Schematic
 
       field :amount_remaining, -> { Integer }, optional: false, nullable: false
 
+      field :billing_profile_id, -> { String }, optional: true, nullable: false
+
       field :collection_state, -> { Schematic::Types::InvoiceCollectionState }, optional: true, nullable: false
 
       field :collector, -> { Schematic::Types::Collector }, optional: true, nullable: false
@@ -50,6 +52,10 @@ module Schematic
       field :period_start, -> { String }, optional: true, nullable: false
 
       field :provider_type, -> { Schematic::Types::BillingProviderType }, optional: false, nullable: false
+
+      field :replaced_by, -> { Schematic::Types::BillingInvoiceReferenceResponseData }, optional: true, nullable: false
+
+      field :replaces, -> { Schematic::Types::BillingInvoiceReferenceResponseData }, optional: true, nullable: false
 
       field :settlements, -> { Internal::Types::Array[Schematic::Types::BillingInvoiceSettlementResponseData] }, optional: false, nullable: false
 
