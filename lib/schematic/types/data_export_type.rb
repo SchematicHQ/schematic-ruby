@@ -9,6 +9,7 @@ module Schematic
 
       AUDIT_LOG = "audit-log"
       COMPANY_FEATURE_USAGE = "company-feature-usage"
+      CONFIGURATION = "configuration"
       CREDIT_BALANCE = "credit-balance"
       CREDIT_LEDGER = "credit-ledger"
       EVENT = "event"

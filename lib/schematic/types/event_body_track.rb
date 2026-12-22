@@ -7,6 +7,8 @@ module Schematic
     class EventBodyTrack < Internal::Types::Model
       field :company, -> { Internal::Types::Hash[String, String] }, optional: true, nullable: false
 
+      field :cost, -> { Schematic::Types::EventBodyTrackCost }, optional: true, nullable: false
+
       field :event, -> { String }, optional: false, nullable: false
 
       field :lease_id, -> { String }, optional: true, nullable: false

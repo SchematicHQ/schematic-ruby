@@ -7,6 +7,8 @@ module Schematic
     class ZuoraCalloutHealth < Internal::Types::Model
       field :last_received_at, -> { String }, optional: true, nullable: false
 
+      field :setup_error, -> { Schematic::Types::ZuoraCalloutSetupError }, optional: true, nullable: false
+
       field :stale, -> { Internal::Types::Boolean }, optional: false, nullable: false
     end
   end

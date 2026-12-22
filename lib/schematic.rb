@@ -78,6 +78,8 @@ require_relative "schematic/billing/types/start_company_trial_request_body"
 require_relative "schematic/billing/types/update_company_trial_request_body"
 require_relative "schematic/billing/types/list_billing_invoices_request"
 require_relative "schematic/billing/types/mark_invoice_paid_request_body"
+require_relative "schematic/billing/types/update_invoice_payment_options_request_body"
+require_relative "schematic/billing/types/void_and_reissue_invoice_request_body"
 require_relative "schematic/billing/types/count_billing_invoices_request"
 require_relative "schematic/credits/client"
 require_relative "schematic/credits/types/list_billing_credits_request"
@@ -92,6 +94,7 @@ require_relative "schematic/credits/types/count_credit_bundles_request"
 require_relative "schematic/credits/types/list_company_credit_overdrafts_request"
 require_relative "schematic/credits/types/save_company_credit_overdraft_request_body"
 require_relative "schematic/credits/types/count_billing_credits_request"
+require_relative "schematic/credits/types/deduct_company_credits_request_body"
 require_relative "schematic/credits/types/zero_out_grant_request_body"
 require_relative "schematic/credits/types/create_company_credit_grant"
 require_relative "schematic/credits/types/count_company_grants_request"
@@ -241,11 +244,13 @@ require_relative "schematic/insights/types/get_plan_growth_request"
 require_relative "schematic/insights/types/get_top_features_by_usage_request"
 require_relative "schematic/insights/types/get_environment_trait_usage_time_series_request"
 require_relative "schematic/integrationsapi/client"
+require_relative "schematic/integrationsapi/types/run_integration_partial_request_body"
 require_relative "schematic/integrationsapi/types/list_integrations_request"
 require_relative "schematic/integrationsapi/types/start_data_import_request_body"
 require_relative "schematic/integrationsapi/types/set_stripe_payments_only_request_body"
 require_relative "schematic/integrationsapi/types/claim_stripe_sandbox_keys_request_body"
 require_relative "schematic/integrationsapi/types/install_stripe_sandbox_request_body"
+require_relative "schematic/integrationsapi/types/retry_zuora_callout_setup_request_body"
 require_relative "schematic/integrationsapi/types/list_zuora_credit_bundle_mappings_request"
 require_relative "schematic/integrationsapi/types/upsert_zuora_credit_bundle_mapping_request_body"
 require_relative "schematic/licenses/client"
@@ -355,6 +360,7 @@ module Schematic
     autoload :BillingInvoiceTaxIdResponseData, ::File.join(__dir__, "schematic/types/billing_invoice_tax_id_response_data")
     autoload :BillingInvoiceBillingDetailsResponseData, ::File.join(__dir__, "schematic/types/billing_invoice_billing_details_response_data")
     autoload :CompanyBillingProfileDocumentResponseData, ::File.join(__dir__, "schematic/types/company_billing_profile_document_response_data")
+    autoload :ContractPostpaidZuoraResponseData, ::File.join(__dir__, "schematic/types/contract_postpaid_zuora_response_data")
     autoload :ContractPostpaidCreditResponseData, ::File.join(__dir__, "schematic/types/contract_postpaid_credit_response_data")
     autoload :ContractPostpaidResponseData, ::File.join(__dir__, "schematic/types/contract_postpaid_response_data")
     autoload :SubscriptionStatus, ::File.join(__dir__, "schematic/types/subscription_status")
@@ -389,6 +395,7 @@ module Schematic
     autoload :InvoiceCollectionState, ::File.join(__dir__, "schematic/types/invoice_collection_state")
     autoload :BillingInvoiceResponseData, ::File.join(__dir__, "schematic/types/billing_invoice_response_data")
     autoload :BillingInvoiceLineResponseData, ::File.join(__dir__, "schematic/types/billing_invoice_line_response_data")
+    autoload :BillingInvoiceReferenceResponseData, ::File.join(__dir__, "schematic/types/billing_invoice_reference_response_data")
     autoload :BillingInvoiceSettlementResponseData, ::File.join(__dir__, "schematic/types/billing_invoice_settlement_response_data")
     autoload :BillingInvoiceDetailResponseData, ::File.join(__dir__, "schematic/types/billing_invoice_detail_response_data")
     autoload :BillingCreditBurnStrategy, ::File.join(__dir__, "schematic/types/billing_credit_burn_strategy")
@@ -412,6 +419,7 @@ module Schematic
     autoload :BillingCreditBundleResponseData, ::File.join(__dir__, "schematic/types/billing_credit_bundle_response_data")
     autoload :CreditOverdraftLimitSource, ::File.join(__dir__, "schematic/types/credit_overdraft_limit_source")
     autoload :CompanyCreditOverdraftResponseData, ::File.join(__dir__, "schematic/types/company_credit_overdraft_response_data")
+    autoload :CompanyCreditDeductionResponseData, ::File.join(__dir__, "schematic/types/company_credit_deduction_response_data")
     autoload :BillingPlanCreditGrantResetCadence, ::File.join(__dir__, "schematic/types/billing_plan_credit_grant_reset_cadence")
     autoload :CreditTransferResponseData, ::File.join(__dir__, "schematic/types/credit_transfer_response_data")
     autoload :BillingCreditGrantResponseData, ::File.join(__dir__, "schematic/types/billing_credit_grant_response_data")
@@ -676,6 +684,7 @@ module Schematic
     autoload :CompanyFeatureUsageExportMetadataSortOrderDirection, ::File.join(__dir__, "schematic/types/company_feature_usage_export_metadata_sort_order_direction")
     autoload :CompanyFeatureUsageExportMetadataVisibleColumnsItem, ::File.join(__dir__, "schematic/types/company_feature_usage_export_metadata_visible_columns_item")
     autoload :CompanyFeatureUsageExportMetadata, ::File.join(__dir__, "schematic/types/company_feature_usage_export_metadata")
+    autoload :ConfigurationExportMetadata, ::File.join(__dir__, "schematic/types/configuration_export_metadata")
     autoload :CreditBalanceExportMetadata, ::File.join(__dir__, "schematic/types/credit_balance_export_metadata")
     autoload :CreditLedgerExportMetadataEventType, ::File.join(__dir__, "schematic/types/credit_ledger_export_metadata_event_type")
     autoload :CreditLedgerExportMetadata, ::File.join(__dir__, "schematic/types/credit_ledger_export_metadata")
@@ -726,6 +735,7 @@ module Schematic
     autoload :OrbIntegrationConfig, ::File.join(__dir__, "schematic/types/orb_integration_config")
     autoload :StripeIntegrationConfig, ::File.join(__dir__, "schematic/types/stripe_integration_config")
     autoload :WorkOsIntegrationConfig, ::File.join(__dir__, "schematic/types/work_os_integration_config")
+    autoload :ZuoraIntegrationConfigCalloutSetupError, ::File.join(__dir__, "schematic/types/zuora_integration_config_callout_setup_error")
     autoload :ZuoraIntegrationConfig, ::File.join(__dir__, "schematic/types/zuora_integration_config")
     autoload :IntegrationConfig, ::File.join(__dir__, "schematic/types/integration_config")
     autoload :IntegrationsListResponseData, ::File.join(__dir__, "schematic/types/integrations_list_response_data")
@@ -740,10 +750,12 @@ module Schematic
     autoload :StripeSandboxInstallResponseData, ::File.join(__dir__, "schematic/types/stripe_sandbox_install_response_data")
     autoload :StripeSandboxCountriesResponseData, ::File.join(__dir__, "schematic/types/stripe_sandbox_countries_response_data")
     autoload :ZuoraCalloutSigningSecret, ::File.join(__dir__, "schematic/types/zuora_callout_signing_secret")
+    autoload :ZuoraCalloutSetupError, ::File.join(__dir__, "schematic/types/zuora_callout_setup_error")
+    autoload :ZuoraNotification, ::File.join(__dir__, "schematic/types/zuora_notification")
+    autoload :ZuoraCalloutSetup, ::File.join(__dir__, "schematic/types/zuora_callout_setup")
     autoload :ZuoraCreditBundleMapping, ::File.join(__dir__, "schematic/types/zuora_credit_bundle_mapping")
     autoload :ZuoraCalloutHealth, ::File.join(__dir__, "schematic/types/zuora_callout_health")
     autoload :ZuoraConnectionHealth, ::File.join(__dir__, "schematic/types/zuora_connection_health")
-    autoload :ZuoraNotification, ::File.join(__dir__, "schematic/types/zuora_notification")
     autoload :ZuoraNotifications, ::File.join(__dir__, "schematic/types/zuora_notifications")
     autoload :LicenseResponseData, ::File.join(__dir__, "schematic/types/license_response_data")
     autoload :CheckoutFieldResponseData, ::File.join(__dir__, "schematic/types/checkout_field_response_data")
@@ -840,6 +852,7 @@ module Schematic
     autoload :EventBodyIdentifyCompany, ::File.join(__dir__, "schematic/types/event_body_identify_company")
     autoload :EventBodyIdentify, ::File.join(__dir__, "schematic/types/event_body_identify")
     autoload :EventBodyInference, ::File.join(__dir__, "schematic/types/event_body_inference")
+    autoload :EventBodyTrackCost, ::File.join(__dir__, "schematic/types/event_body_track_cost")
     autoload :EventBodyTrack, ::File.join(__dir__, "schematic/types/event_body_track")
     autoload :EventBody, ::File.join(__dir__, "schematic/types/event_body")
     autoload :CreateEventRequestBody, ::File.join(__dir__, "schematic/types/create_event_request_body")
@@ -1034,7 +1047,9 @@ module Schematic
       autoload :ReissueNativeInvoiceLinkResponse, ::File.join(__dir__, "schematic/billing/types/reissue_native_invoice_link_response")
       autoload :RevokeNativeInvoiceLinkResponse, ::File.join(__dir__, "schematic/billing/types/revoke_native_invoice_link_response")
       autoload :MarkBillingInvoicePaidResponse, ::File.join(__dir__, "schematic/billing/types/mark_billing_invoice_paid_response")
+      autoload :UpdateInvoicePaymentOptionsResponse, ::File.join(__dir__, "schematic/billing/types/update_invoice_payment_options_response")
       autoload :VoidNativeInvoiceResponse, ::File.join(__dir__, "schematic/billing/types/void_native_invoice_response")
+      autoload :VoidAndReissueInvoiceResponse, ::File.join(__dir__, "schematic/billing/types/void_and_reissue_invoice_response")
       autoload :CountBillingInvoicesParams, ::File.join(__dir__, "schematic/billing/types/count_billing_invoices_params")
       autoload :CountBillingInvoicesResponse, ::File.join(__dir__, "schematic/billing/types/count_billing_invoices_response")
     end
@@ -1065,6 +1080,7 @@ module Schematic
       autoload :SaveCompanyCreditOverdraftResponse, ::File.join(__dir__, "schematic/credits/types/save_company_credit_overdraft_response")
       autoload :CountBillingCreditsParams, ::File.join(__dir__, "schematic/credits/types/count_billing_credits_params")
       autoload :CountBillingCreditsResponse, ::File.join(__dir__, "schematic/credits/types/count_billing_credits_response")
+      autoload :DeductCompanyCreditsResponse, ::File.join(__dir__, "schematic/credits/types/deduct_company_credits_response")
       autoload :ZeroOutGrantResponse, ::File.join(__dir__, "schematic/credits/types/zero_out_grant_response")
       autoload :GrantBillingCreditsToCompanyResponse, ::File.join(__dir__, "schematic/credits/types/grant_billing_credits_to_company_response")
       autoload :CountCompanyGrantsParams, ::File.join(__dir__, "schematic/credits/types/count_company_grants_params")
@@ -1425,6 +1441,7 @@ module Schematic
   module Integrationsapi
     module Types
       autoload :RunIntegrationResponse, ::File.join(__dir__, "schematic/integrationsapi/types/run_integration_response")
+      autoload :RunIntegrationPartialResponse, ::File.join(__dir__, "schematic/integrationsapi/types/run_integration_partial_response")
       autoload :ListIntegrationsParams, ::File.join(__dir__, "schematic/integrationsapi/types/list_integrations_params")
       autoload :ListIntegrationsResponse, ::File.join(__dir__, "schematic/integrationsapi/types/list_integrations_response")
       autoload :GetIntegrationWebhookUrlResponse, ::File.join(__dir__, "schematic/integrationsapi/types/get_integration_webhook_url_response")
@@ -1441,6 +1458,8 @@ module Schematic
       autoload :ListStripeSandboxCountriesResponse, ::File.join(__dir__, "schematic/integrationsapi/types/list_stripe_sandbox_countries_response")
       autoload :UninstallIntegrationResponse, ::File.join(__dir__, "schematic/integrationsapi/types/uninstall_integration_response")
       autoload :GetZuoraCalloutSigningSecretResponse, ::File.join(__dir__, "schematic/integrationsapi/types/get_zuora_callout_signing_secret_response")
+      autoload :DeleteZuoraCalloutResponse, ::File.join(__dir__, "schematic/integrationsapi/types/delete_zuora_callout_response")
+      autoload :RetryZuoraCalloutSetupResponse, ::File.join(__dir__, "schematic/integrationsapi/types/retry_zuora_callout_setup_response")
       autoload :ListZuoraCreditBundleMappingsParams, ::File.join(__dir__, "schematic/integrationsapi/types/list_zuora_credit_bundle_mappings_params")
       autoload :ListZuoraCreditBundleMappingsResponse, ::File.join(__dir__, "schematic/integrationsapi/types/list_zuora_credit_bundle_mappings_response")
       autoload :UpsertZuoraCreditBundleMappingResponse, ::File.join(__dir__, "schematic/integrationsapi/types/upsert_zuora_credit_bundle_mapping_response")
